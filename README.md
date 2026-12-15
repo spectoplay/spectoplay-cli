@@ -2,7 +2,7 @@
 
 Write, try and pack plugins for [Specto Play](https://spectoplay.com). What a plugin is and what it answers is in the guide: [spectoplay-plugins](https://github.com/spectoplay/spectoplay-plugins).
 
-No dependencies. It needs [Node.js](https://nodejs.org) 20 or newer, and Google Chrome for the studio.
+No dependencies. It needs [Node.js](https://nodejs.org) 22 or newer, and Google Chrome for the studio.
 
 ## Install
 
