@@ -1,0 +1,31 @@
+{
+  "$schema": "{{schema}}",
+  "id": "{{id}}",
+  "handle": "{{handle}}",
+  "name": "{{name}}",
+  "description": "",
+  "author": "",
+  "color": "#E8590C",
+  "catalog": "{{handle}}",
+  "version": "0.1.0",
+  "protocol": 1,
+  "kind": "music",
+  "permissions": {
+    "domains": ["incompetech.com"]
+  },
+  "runtime": {
+    "type": "webview",
+    "files": ["api.js"],
+    "origin": "https://example.com"
+  },
+  "capabilities": {
+    "search": {}
+  },
+  "metadata": "clean",
+  "playback": {
+    "proxy": "whole"
+  },
+  "auth": {
+    "type": "none"
+  }
+}

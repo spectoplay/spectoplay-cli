@@ -1,0 +1,27 @@
+{
+  "name": "spectoplay-cli",
+  "version": "0.1.0",
+  "description": "Write, try and pack plugins for Specto Play: the studio, the capsule and the package.",
+  "type": "module",
+  "bin": {
+    "spectoplay": "index.mjs"
+  },
+  "files": [
+    "*.mjs",
+    "*.html",
+    "*.json",
+    "mpsp.d.ts",
+    "template/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://github.com/spectoplay/spectoplay-plugins",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spectoplay/spectoplay-cli.git"
+  },
+  "license": "MIT"
+}

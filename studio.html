@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugin Studio</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --panel: #ffffff; --ink: #1b1b1a; --muted: #6b6b66; --line: #e3e2de;
+    --accent: #e8590c; --ok: #2f9e44; --warn: #c27c0e; --bad: #d6336c; --chip: #efeeea; --code: #f1f0ec;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --panel: #1d1d1b; --ink: #ecebe7; --muted: #9b9a94; --line: #2e2e2b;
+      --accent: #ff7a33; --ok: #51cf66; --warn: #f2b33d; --bad: #f06595; --chip: #2a2a27; --code: #232321;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: grid; grid-template-rows: auto auto auto 1fr auto; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+  header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  header .name { font-weight: 650; font-size: 16px; }
+  header .meta { color: var(--muted); }
+  header .spacer { flex: 1; }
+  .status { padding: 2px 10px; border-radius: 99px; background: var(--chip); font-size: 12px; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+
+  nav { display: flex; gap: 8px; padding: 10px 16px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  nav .tabs { display: flex; gap: 4px; background: var(--chip); padding: 3px; border-radius: 10px; }
+  nav .tabs button { border: 0; background: transparent; padding: 5px 12px; }
+  nav .tabs button.on { background: var(--panel); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  nav .form { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 280px; position: relative; }
+  nav .form input { flex: 1; min-width: 120px; }
+  nav .form textarea { flex: 1; height: 34px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .suggest { position: absolute; top: 100%; left: 0; z-index: 5; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-top: 4px; min-width: 320px; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+  .suggest div { padding: 6px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+  .suggest div:hover { background: var(--chip); }
+  .suggest small { color: var(--muted); }
+
+  #notes { padding: 0 16px; }
+  #notes:not(:empty) { padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  .note { font-size: 13px; }
+  .note.error { color: var(--bad); } .note.warning { color: var(--warn); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 40%); min-height: 0; }
+  #view { overflow: auto; padding: 16px; min-width: 0; }
+  #answer { overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 12px 16px; min-width: 0; }
+  #answer h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
+  #answer pre { background: var(--code); border-radius: 8px; padding: 10px; font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  .problem { font-size: 13px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .problem b { font-weight: 600; }
+  .problem.error { color: var(--bad); } .problem.warning { color: var(--warn); }
+  .clean { color: var(--ok); font-size: 13px; margin-bottom: 8px; }
+
+  .crumbs { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; color: var(--muted); }
+  .crumbs b { color: var(--ink); font-size: 18px; }
+  .failure { border: 1px solid var(--bad); color: var(--bad); border-radius: 10px; padding: 12px; }
+  .empty { color: var(--muted); padding: 24px 0; }
+
+  section.block { margin-bottom: 22px; }
+  section.block > h2 { font-size: 16px; margin: 0 0 8px; display: flex; gap: 10px; align-items: baseline; }
+  section.block > h2 .kind { font-size: 11px; color: var(--muted); font-weight: 400; font-family: ui-monospace, Menlo, monospace; }
+  section.block > h2 a { font-size: 13px; color: var(--accent); cursor: pointer; font-weight: 500; margin-left: auto; }
+  .row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .card { width: 140px; flex: none; cursor: pointer; }
+  .card .cover { width: 140px; height: 140px; border-radius: 10px; }
+  .card.round .cover { border-radius: 50%; }
+  .card .t { margin-top: 6px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .s { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cover { background: var(--chip) center/cover no-repeat; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 22px; flex: none; }
+
+  .list { display: flex; flex-direction: column; }
+  .track { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+  .track:hover { background: var(--chip); }
+  .track .cover { width: 44px; height: 44px; border-radius: 6px; font-size: 14px; }
+  .track .t { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track .s { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .track .d { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .track button { padding: 3px 8px; font-size: 12px; }
+  .track.playing .t { color: var(--accent); }
+
+  .picks { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pick { padding: 8px 14px; border-radius: 10px; color: #fff; font-weight: 600; cursor: pointer; background: #555 center/cover; }
+  .picks.large { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .picks.large .pick { height: 90px; display: flex; align-items: flex-end; font-size: 16px; }
+  .more { margin-top: 8px; }
+
+  footer { border-top: 1px solid var(--line); background: var(--panel); display: grid; grid-template-rows: auto auto; }
+  .player { display: flex; gap: 12px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .player audio { height: 32px; flex: 1; min-width: 240px; }
+  .player .now { min-width: 0; max-width: 40%; }
+  .player .now .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player .now .s { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .logs-head { display: flex; gap: 8px; padding: 6px 16px; align-items: center; }
+  .logs-head .tabs button { border: 0; background: transparent; padding: 2px 8px; color: var(--muted); }
+  .logs-head .tabs button.on { color: var(--ink); font-weight: 600; }
+  .logs-head .spacer { flex: 1; }
+  #logs { height: 180px; overflow: auto; font: 12px/1.5 ui-monospace, Menlo, monospace; padding: 0 16px 8px; }
+  #logs.closed { display: none; }
+  .line { white-space: pre-wrap; word-break: break-all; }
+  .line .time { color: var(--muted); margin-right: 8px; }
+  .line.error { color: var(--bad); } .line.warning { color: var(--warn); }
+  .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; text-align: center; margin-left: 4px; }
+  .badge:empty { display: none; }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+    #answer { border-left: 0; border-top: 1px solid var(--line); max-height: 40vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="name" id="name">Studio</span>
+  <span class="meta" id="meta"></span>
+  <span class="status" id="status">…</span>
+  <span class="spacer"></span>
+  <button id="login" hidden>Sign In</button>
+  <button id="reload" title="Build the plugin's page again and call open">↻ Restart</button>
+</header>
+
+<nav>
+  <div class="tabs" id="tabs"></div>
+  <div class="form" id="form"></div>
+</nav>
+
+<div id="notes"></div>
+
+<main>
+  <div id="view"><div class="empty">Choose a call above.</div></div>
+  <aside id="answer"><div class="empty">The plugin's answer as it came will be here, with everything wrong in it.</div></aside>
+</main>
+
+<footer>
+  <div class="player">
+    <div class="now" id="now"><div class="t">Nothing playing</div><div class="s">tap a track — the studio calls stream</div></div>
+    <audio id="audio" controls preload="none"></audio>
+  </div>
+  <div class="logs-head">
+    <div class="tabs">
+      <button id="tab-console" class="on">Console<span class="badge" id="console-bad"></span></button>
+      <button id="tab-net">Network<span class="badge" id="net-bad"></span></button>
+    </div>
+    <span class="spacer"></span>
+    <button id="clear">Clear</button>
+    <button id="fold">Collapse</button>
+  </div>
+  <div id="logs"></div>
+</footer>
+
+<script>
+// The studio's window: calls the service through mpsp (POST /call) and draws
+// the answer as the app will draw it. What the plugin's page says and where it
+// goes — underneath, from /events.
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  for (const child of children.flat()) if (child != null) node.append(child);
+  return node;
+};
+
+let bot = null;
+// What is on the screen — to call it again once the bot is restarted.
+let current = null;
+const back = [];
+
+// --- calls ---------------------------------------------------------------------
+
+async function call(method, args) {
+  const response = await fetch('/call', { method: 'POST', body: JSON.stringify({ method, args }) });
+  return response.json();
+}
+
+/** A call shown on the screen: [title] over it, the answer on the right. */
+async function show(view, { push = true } = {}) {
+  if (push && current) back.push(current);
+  current = view;
+  $('view').replaceChildren(el('div', { className: 'empty' }, 'Calling ' + view.method + '…'));
+  const answer = await call(view.method, view.args);
+  showAnswer(view, answer);
+  $('view').replaceChildren(crumbs(view, answer), render(view, answer));
+}
+
+function crumbs(view, answer) {
+  const row = el('div', { className: 'crumbs' });
+  if (back.length) row.append(el('button', { textContent: '← Back', onclick: () => show(back.pop(), { push: false }) }));
+  row.append(el('b', { textContent: answer.result?.title || view.title }));
+  row.append(el('span', { textContent: `${view.method}(${view.args.map((a) => JSON.stringify(a)).join(', ')})` }));
+  return row;
+}
+
+function showAnswer(view, answer) {
+  const box = $('answer');
+  box.replaceChildren();
+  const head = el('h3', {}, el('span', { textContent: answer.failure ? 'The studio could not' : answer.error ? 'Error ' + answer.error.code : 'Answer' }), el('span', { textContent: answer.ms != null ? answer.ms + ' ms' : '' }));
+  box.append(head);
+  const problems = answer.problems ?? [];
+  if (!answer.failure && !answer.error && !problems.length) box.append(el('div', { className: 'clean', textContent: '✓ The answer fits the contract' }));
+  for (const p of problems) box.append(el('div', { className: 'problem ' + p.level }, el('b', { textContent: p.at + ': ' }), p.text));
+  const shown = answer.failure ?? answer.error ?? answer.result;
+  let text = typeof shown === 'string' ? shown : JSON.stringify(shown, null, 2);
+  if (text.length > 200000) text = text.slice(0, 200000) + '\n… cut short';
+  box.append(el('pre', { textContent: text }));
+}
+
+// --- as in the app ---------------------------------------------------------------
+
+function render(view, answer) {
+  if (answer.failure) return el('div', { className: 'failure', textContent: answer.failure });
+  if (answer.error) {
+    const text = {
+      not_found: 'not_found — the app takes the track out of the queue',
+      unavailable: 'unavailable — the app skips the track',
+      no_radio: 'no_radio — the app shows no radio, without an error',
+      rate_limited: 'rate_limited — the app tries again later',
+      auth_required: 'auth_required — the app shows the sign-in',
+      captcha: 'captcha — the app shows the check page',
+      network: 'network — the app offers «Retry»',
+      unsupported: 'unsupported — the app asked for something the plugin cannot do',
+      internal: 'internal — the app shows a general error',
+    }[answer.error.code] ?? answer.error.code;
+    return el('div', { className: 'failure' }, el('b', { textContent: text }), el('div', { textContent: answer.error.message }));
+  }
+  const result = answer.result ?? {};
+  const out = el('div');
+  switch (view.method) {
+    case 'home':
+      out.append(...(result.sections ?? []).map(section));
+      if (!result.sections?.length) out.append(el('div', { className: 'empty', textContent: 'The home screen is empty.' }));
+      break;
+    case 'search':
+    case 'playlist':
+    case 'radio':
+      out.append(...(result.sections ?? []).map(section));
+      out.append(pagedTracks(view, result.items ?? [], result.cursor));
+      break;
+    case 'match':
+      out.append(pagedTracks(view, result.tracks ?? [], null));
+      break;
+    case 'sectionPage':
+      out.append(pagedCollections(view, result.items ?? [], result.cursor));
+      break;
+    case 'stream':
+      play(result, view.args[0]);
+      out.append(el('div', { className: 'empty', textContent: 'Playing below.' }));
+      break;
+    default:
+      out.append(el('div', { className: 'empty', textContent: 'The answer is on the right.' }));
+  }
+  return out;
+}
+
+const caps = () => bot?.capabilities ?? {};
+
+function section(s) {
+  const block = el('section', { className: 'block' });
+  const h = el('h2', {}, s.title || '', el('span', { className: 'kind', textContent: s.type + (s.layout ? ' · ' + s.layout : '') + (s.size ? ' · ' + s.size : '') }));
+  if (s.more?.playlist || s.more?.radio) h.append(el('a', { textContent: 'All ›', onclick: () => openThing(s.more, s.title) }));
+  if (s.more?.page) h.append(el('a', { textContent: 'All ›', onclick: () => show({ method: 'sectionPage', args: [s.more.page], title: s.title }) }));
+  block.append(h);
+  switch (s.type) {
+    case 'tracks':
+      if (s.layout === 'list') {
+        const view = { method: 'playlist', args: [s.more?.playlist], title: s.title };
+        block.append(pagedTracks(view, s.items ?? [], s.cursor, true));
+      } else {
+        block.append(el('div', { className: 'row' }, (s.items ?? []).map((t) => trackCard(t))));
+      }
+      break;
+    case 'playlists':
+    case 'artists':
+      block.append(el('div', { className: 'row' }, (s.items ?? []).map((c) => collectionCard(c, s.type === 'artists'))));
+      break;
+    case 'picks': {
+      const box = el('div', { className: 'picks' + (s.size === 'large' ? ' large' : '') });
+      for (const p of s.items ?? []) {
+        const pick = el('div', { className: 'pick', textContent: p.title, onclick: () => p.open && openThing(p.open, p.title) });
+        pick.style.backgroundColor = p.color || '#555';
+        if (p.artwork) pick.style.backgroundImage = `linear-gradient(transparent, rgba(0,0,0,.55)), url("${p.artwork}")`;
+        box.append(pick);
+      }
+      block.append(box);
+      break;
+    }
+    default:
+      block.append(el('div', { className: 'empty', textContent: 'The app does not know this type and will leave it out.' }));
+  }
+  return block;
+}
+
+function openThing(open, title) {
+  if (open.playlist) show({ method: 'playlist', args: [open.playlist, { cursor: null }], title: open.title || title });
+  else if (open.radio) show({ method: 'radio', args: [open.radio, { cursor: null }], title: open.title || title });
+}
+
+/** A cover: the plugin's picture, and without one a drawn one, as in the app. */
+function cover(url, title, color) {
+  const box = el('div', { className: 'cover' });
+  if (url) {
+    box.style.backgroundImage = `url("${url}")`;
+  } else {
+    let hue = 0;
+    for (const ch of title || '?') hue = (hue * 31 + ch.charCodeAt(0)) % 360;
+    box.style.background = color || `linear-gradient(135deg, hsl(${hue} 55% 45%), hsl(${(hue + 40) % 360} 60% 30%))`;
+    box.textContent = (title || '?').trim().slice(0, 1).toUpperCase();
+  }
+  return box;
+}
+
+const minutes = (s) => (s == null ? '—' : Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'));
+
+function trackCard(t) {
+  return el('div', { className: 'card', title: t.id, onclick: () => playTrack(t) }, cover(t.artwork, t.title), el('div', { className: 't', textContent: t.title }), el('div', { className: 's', textContent: (t.artists ?? []).join(', ') }));
+}
+
+function collectionCard(c, round) {
+  return el(
+    'div',
+    { className: 'card' + (round ? ' round' : ''), title: c.id, onclick: () => show({ method: 'playlist', args: [c.id, { cursor: null }], title: c.title }) },
+    cover(c.artwork, c.title, !c.artwork && c.color ? c.color : null),
+    el('div', { className: 't', textContent: c.title }),
+    el('div', { className: 's', textContent: c.subtitle ?? '' }),
+  );
+}
+
+function trackRow(t) {
+  const row = el('div', { className: 'track', title: t.id, onclick: () => playTrack(t) });
+  row.dataset.id = t.id;
+  row.append(cover(t.artwork, t.title), el('div', {}, el('div', { className: 't', textContent: t.title }), el('div', { className: 's', textContent: [(t.artists ?? []).join(', '), t.album].filter(Boolean).join(' · ') })));
+  row.append(el('span', { className: 'd', textContent: minutes(t.duration) }));
+  const actions = el('span');
+  if (caps().radio) actions.append(el('button', { textContent: 'Radio', onclick: (e) => (e.stopPropagation(), show({ method: 'radio', args: [t.id, { cursor: null }], title: 'Radio' })) }));
+  row.append(actions);
+  return row;
+}
+
+/** Tracks and «More» by the cursor — as scrolling in the app. */
+function pagedTracks(view, items, cursor, inSection = false) {
+  const box = el('div');
+  const list = el('div', { className: 'list' }, items.map(trackRow));
+  box.append(list);
+  if (!items.length && !inSection) box.append(el('div', { className: 'empty', textContent: 'Empty.' }));
+  const more = (next) => {
+    if (!next) return;
+    const button = el('button', { className: 'more', textContent: 'More (cursor ' + JSON.stringify(next) + ')' });
+    button.onclick = async () => {
+      button.disabled = true;
+      const args = [view.args[0], { ...(view.args[1] ?? {}), cursor: next }];
+      const answer = await call(view.method, args);
+      showAnswer({ ...view, args }, answer);
+      button.remove();
+      if (answer.error || answer.failure) return box.append(el('div', { className: 'failure', textContent: answer.failure ?? answer.error.code + ': ' + answer.error.message }));
+      list.append(...(answer.result.items ?? []).map(trackRow));
+      more(answer.result.cursor);
+    };
+    box.append(button);
+  };
+  more(cursor);
+  return box;
+}
+
+function pagedCollections(view, items, cursor) {
+  const box = el('div');
+  const row = el('div', { className: 'row', style: 'flex-wrap: wrap' }, items.map((c) => collectionCard(c)));
+  box.append(row);
+  const more = (next) => {
+    if (!next) return;
+    const button = el('button', { className: 'more', textContent: 'More (cursor ' + JSON.stringify(next) + ')' });
+    button.onclick = async () => {
+      button.disabled = true;
+      const answer = await call('sectionPage', [next]);
+      showAnswer({ method: 'sectionPage', args: [next] }, answer);
+      button.remove();
+      if (answer.result) {
+        row.append(...(answer.result.items ?? []).map((c) => collectionCard(c)));
+        more(answer.result.cursor);
+      }
+    };
+    box.append(button);
+  };
+  more(cursor);
+  return box;
+}
+
+// --- sound -----------------------------------------------------------------------
+
+async function playTrack(t) {
+  $('now').replaceChildren(el('div', { className: 't', textContent: t.title }), el('div', { className: 's', textContent: 'calling stream…' }));
+  const answer = await call('stream', [t.id]);
+  showAnswer({ method: 'stream', args: [t.id] }, answer);
+  if (answer.error || answer.failure) {
+    $('now').replaceChildren(el('div', { className: 't', textContent: t.title }), el('div', { className: 's', style: 'color: var(--bad)', textContent: answer.failure ?? `${answer.error.code}: ${answer.error.message}` }));
+    return;
+  }
+  play(answer.result, t.id);
+}
+
+function play(stream, id) {
+  const format = stream.formats?.[0];
+  const t = stream.track ?? {};
+  const notes = [];
+  if (!format) notes.push('no formats');
+  else {
+    notes.push(format.mime ?? 'mime?');
+    if (format.size) notes.push((format.size / 1048576).toFixed(1) + ' MB');
+    try { notes.push(new URL(format.url).host); } catch (_) {}
+    if (format.headers && Object.keys(format.headers).length) notes.push('needs headers — the browser will not send them, the app will');
+  }
+  $('now').replaceChildren(el('div', { className: 't', textContent: t.title ?? id }), el('div', { className: 's', textContent: [(t.artists ?? []).join(', '), ...notes].filter(Boolean).join(' · ') }));
+  for (const row of document.querySelectorAll('.track')) row.classList.toggle('playing', row.dataset.id === id);
+  if (!format) return;
+  const audio = $('audio');
+  audio.src = format.url;
+  audio.play().catch((e) => log({ level: 'error', text: 'studio player: ' + e.message }));
+}
+
+$('audio').addEventListener('error', () => log({ level: 'error', text: 'the studio player could not play it: ' + ($('audio').error?.message || 'the format or the address') }));
+
+// --- the calls up top --------------------------------------------------------------
+
+const FORMS = {
+  home: { title: 'Home', need: 'home' },
+  search: { title: 'Search' },
+  playlist: { title: 'Playlist', need: 'playlist' },
+  radio: { title: 'Radio', need: 'radio' },
+  match: { title: 'Match', need: 'match' },
+  custom: { title: 'Any call' },
+};
+let form = 'home';
+
+function drawTabs() {
+  const tabs = $('tabs');
+  tabs.replaceChildren();
+  for (const [key, f] of Object.entries(FORMS)) {
+    if (f.need && !caps()[f.need]) continue;
+    tabs.append(el('button', { className: key === form ? 'on' : '', textContent: f.title, onclick: () => ((form = key), drawTabs(), drawForm(), key === 'home' && go()) }));
+  }
+}
+
+function field(placeholder, value = '') {
+  // A body in braces: false from onkeydown would cancel the key, and nothing would be typed.
+  return el('input', {
+    placeholder,
+    value,
+    onkeydown: (e) => {
+      if (e.key === 'Enter') go();
+    },
+  });
+}
+
+let inputs = [];
+function drawForm() {
+  const box = $('form');
+  box.replaceChildren();
+  inputs = [];
+  if (form === 'home') {
+    box.append(el('button', { className: 'primary', textContent: 'Call home()', onclick: go }));
+    return;
+  }
+  if (form === 'search') {
+    const q = field('words to search for');
+    const options = el('input', { placeholder: 'options JSON: {"playlists": true}', style: 'max-width: 260px' });
+    inputs = [q, options];
+    box.append(q, options, el('button', { className: 'primary', textContent: 'Search', onclick: go }));
+    if (caps().suggest) suggestUnder(q, box);
+  } else if (form === 'playlist' || form === 'radio') {
+    inputs = [field(form === 'playlist' ? 'playlist id' : 'track id or radio seed')];
+    box.append(inputs[0], el('button', { className: 'primary', textContent: 'Call', onclick: go }));
+  } else if (form === 'match') {
+    inputs = [field('title'), field('artist'), field('seconds')];
+    box.append(...inputs, el('button', { className: 'primary', textContent: 'Match', onclick: go }));
+  } else {
+    const method = field('method: video.home, session…');
+    const args = el('textarea', { placeholder: 'arguments as a JSON list: ["words", {"cursor": null}]' });
+    inputs = [method, args];
+    box.append(method, args, el('button', { className: 'primary', textContent: 'Call', onclick: go }));
+  }
+  inputs[0]?.focus();
+}
+
+function suggestUnder(input, box) {
+  let timer = null;
+  let list = null;
+  const close = () => (list?.remove(), (list = null));
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const q = input.value.trim();
+      close();
+      if (!q) return;
+      const answer = await call('suggest', [q]);
+      const items = answer.result?.suggestions ?? [];
+      if (!items.length || input.value.trim() !== q) return;
+      list = el('div', { className: 'suggest' }, items.map((s) => el('div', { onclick: () => ((input.value = s.text), close(), go()) }, el('span', { textContent: s.text }), el('small', { textContent: s.note ?? '' }))));
+      box.append(list);
+    }, 250);
+  });
+  input.addEventListener('blur', () => setTimeout(close, 200));
+}
+
+function parse(text, fallback) {
+  if (!text.trim()) return fallback;
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    log({ level: 'error', text: 'not JSON: ' + e.message });
+    return undefined;
+  }
+}
+
+function go() {
+  back.length = 0;
+  current = null;
+  const value = (i) => inputs[i]?.value ?? '';
+  if (form === 'home') return show({ method: 'home', args: [], title: 'Home' });
+  if (form === 'search') {
+    const options = parse(value(1), {});
+    if (options === undefined) return;
+    return show({ method: 'search', args: [value(0), { cursor: null, ...options }], title: 'Search: ' + value(0) });
+  }
+  if (form === 'playlist') return show({ method: 'playlist', args: [value(0), { cursor: null }], title: value(0) });
+  if (form === 'radio') return show({ method: 'radio', args: [value(0), { cursor: null }], title: 'Radio' });
+  if (form === 'match') return show({ method: 'match', args: [{ title: value(0), artist: value(1) || null, duration: Number(value(2)) || null }], title: 'Match' });
+  const args = parse(value(1), []);
+  if (args === undefined) return;
+  return show({ method: value(0).trim(), args: Array.isArray(args) ? args : [args], title: value(0) });
+}
+
+// --- the bot -------------------------------------------------------------------------
+
+function drawBot(next) {
+  const first = !bot;
+  bot = next;
+  const m = bot.manifest ?? {};
+  document.title = 'Studio · ' + (m.name ?? 'plugin');
+  $('name').textContent = m.name ?? bot.folder;
+  $('meta').textContent = [m.handle, m.version, bot.kind, bot.origin].filter(Boolean).join(' · ');
+  const broken = bot.errors.length;
+  $('status').className = 'status ' + (broken ? 'bad' : 'ok');
+  $('status').textContent = broken ? '✗ does not build' : '✓ started ' + new Date().toTimeString().slice(0, 8);
+  $('login').hidden = !(m.auth && m.auth.type === 'webview' && m.auth.login);
+
+  // What is missing: promised and not there, there and not promised.
+  const notes = [...bot.errors.map((text) => ({ level: 'error', text })), ...bot.warnings.map((text) => ({ level: 'warning', text }))];
+  const calls = new Set(bot.calls);
+  if (calls.size) {
+    for (const name of ['home', 'playlist', 'radio', 'match', 'suggest', 'onAir']) {
+      if (caps()[name] && !calls.has(name)) notes.push({ level: 'error', text: `capabilities.${name} is there, but source has no function ${name}` });
+      if (!caps()[name] && calls.has(name)) notes.push({ level: 'warning', text: `source.${name} is there, but not declared in capabilities — the app will not call it` });
+    }
+    for (const name of ['open', 'search', 'stream']) if (!calls.has(name)) notes.push({ level: 'error', text: `no required ${name}` });
+  }
+  if (bot.kind && !String(bot.kind).includes('music')) notes.push({ level: 'warning', text: 'The studio draws cards for music only so far; video calls go through «Any call»' });
+  $('notes').replaceChildren(...notes.map((n) => el('div', { className: 'note ' + n.level, textContent: (n.level === 'error' ? '✗ ' : '! ') + n.text })));
+
+  if (!FORMS[form] || (FORMS[form].need && !caps()[FORMS[form].need])) form = caps().home ? 'home' : 'search';
+  drawTabs();
+  if (first) drawForm();
+  if (broken) return;
+  // The bot restarted — what was on the screen is asked for again.
+  if (current) show(current, { push: false });
+  else if (first && caps().home) show({ method: 'home', args: [], title: 'Home' });
+}
+
+$('reload').onclick = () => fetch('/reload', { method: 'POST' });
+$('login').onclick = () => fetch('/login', { method: 'POST' });
+
+// --- logs ----------------------------------------------------------------------------
+
+let logTab = 'console';
+const lines = { console: [], net: [] };
+const bad = { console: 0, net: 0 };
+
+function line(entry) {
+  const row = el('div', { className: 'line ' + (entry.level ?? '') }, el('span', { className: 'time', textContent: entry.time }));
+  row.append(entry.text);
+  return row;
+}
+
+function log(entry, tab = 'console') {
+  entry.time = new Date().toTimeString().slice(0, 8);
+  lines[tab].push(entry);
+  if (lines[tab].length > 2000) lines[tab].shift();
+  if (entry.level === 'error' && logTab !== tab) bad[tab]++;
+  $('console-bad').textContent = bad.console || '';
+  $('net-bad').textContent = bad.net || '';
+  if (tab === logTab) {
+    const box = $('logs');
+    const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
+    box.append(line(entry));
+    if (stick) box.scrollTop = box.scrollHeight;
+  }
+}
+
+function net(e) {
+  let where = e.url;
+  try {
+    const u = new URL(e.url);
+    where = u.host + u.pathname + (u.search.length > 60 ? u.search.slice(0, 60) + '…' : u.search);
+  } catch (_) {}
+  const what = e.blocked ? 'blocked: ' + e.blocked : e.failed ? e.failed : e.status;
+  const size = e.size ? ' · ' + (e.size > 1024 ? Math.round(e.size / 1024) + ' KB' : e.size + ' B') : '';
+  log({ level: e.blocked || e.failed || e.status >= 400 ? 'error' : '', text: `${e.method} ${what} ${where} · ${e.ms} ms${size}` }, 'net');
+}
+
+function switchLog(tab) {
+  logTab = tab;
+  bad[tab] = 0;
+  $('tab-console').classList.toggle('on', tab === 'console');
+  $('tab-net').classList.toggle('on', tab === 'net');
+  $('console-bad').textContent = bad.console || '';
+  $('net-bad').textContent = bad.net || '';
+  $('logs').replaceChildren(...lines[tab].map(line));
+  $('logs').scrollTop = $('logs').scrollHeight;
+}
+
+$('tab-console').onclick = () => switchLog('console');
+$('tab-net').onclick = () => switchLog('net');
+$('clear').onclick = () => ((lines[logTab] = []), switchLog(logTab));
+$('fold').onclick = () => {
+  const closed = $('logs').classList.toggle('closed');
+  $('fold').textContent = closed ? 'Expand' : 'Collapse';
+};
+
+const events = new EventSource('/events');
+events.onmessage = (message) => {
+  const event = JSON.parse(message.data);
+  if (event.kind === 'bot') drawBot(event.bot);
+  else if (event.kind === 'log') log({ level: event.level, text: event.text });
+  else if (event.kind === 'net') net(event);
+};
+events.onerror = () => {
+  $('status').className = 'status bad';
+  $('status').textContent = '✗ spectoplay studio has stopped';
+};
+</script>
+</body>
+</html>
