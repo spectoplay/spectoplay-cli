@@ -47,7 +47,7 @@
       "type": "object",
       "properties": {
         "domains": {
-          "description": "Where the page goes besides its own runtime.origin: \"api.example.com\", \"*.example.com\". Pictures and sound only from here too.",
+          "description": "Where the page goes besides its own runtime.origin: \"api.example.com\", \"*.example.com\". Pictures and sound only from here too. A WebSocket's place with its scheme: \"wss://api.example.com\".",
           "type": "array",
           "items": { "type": "string" }
         },
@@ -142,7 +142,7 @@
     "auth": {
       "type": "object",
       "properties": {
-        "type": { "description": "none — no sign-in; webview — sign in on the plugin's own page.", "enum": ["none", "webview"] },
+        "type": { "description": "none — no sign-in; webview — sign in on the plugin's own page; steps — the app asks what the plugin's signIn() asks for, one step at a time (phone, code, password).", "enum": ["none", "webview", "steps"] },
         "login": { "description": "The sign-in page.", "type": "string", "pattern": "^https://" },
         "logout": { "description": "The sign-out page, when the sign-in lives beyond the plugin too.", "type": "string", "pattern": "^https://" },
         "optional": { "description": "Works without signing in; signing in only adds its own.", "type": "boolean" },
@@ -158,7 +158,9 @@
       "required": ["key", "type", "title"],
       "properties": {
         "key": { "type": "string" },
-        "type": { "enum": ["choice", "toggle", "text", "secret"] },
+        "type": { "enum": ["choice", "toggle", "text", "secret", "list"] },
+        "many": { "description": "list: several may be chosen; the value is a JSON array of their values.", "type": "boolean" },
+        "source": { "description": "list: the bot's extension (in extensions) asked with the words searched; answers { items: [{ value, label, subtitle?, artwork? }] }.", "type": "string" },
         "title": { "$ref": "#/definitions/text" },
         "note": { "$ref": "#/definitions/text" },
         "default": { "type": "string" },
@@ -171,14 +173,17 @@
           }
         }
       },
-      "if": { "properties": { "type": { "const": "secret" } } },
-      "then": { "not": { "required": ["default"] } }
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "secret" } } }, "then": { "not": { "required": ["default"] } } },
+        { "if": { "properties": { "type": { "const": "list" } } }, "then": { "required": ["source"] } }
+      ]
     },
     "section": {
       "type": "object",
       "properties": {
         "name": { "type": "string" },
         "description": { "type": "string" },
+        "color": { "description": "This half's colour, #RRGGBB: give the halves different ones, so that the app's bar tells music from video by the cover.", "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
         "capabilities": { "type": "object" },
         "metadata": { "enum": ["clean", "raw"] },
         "playback": { "$ref": "#/definitions/playback" },

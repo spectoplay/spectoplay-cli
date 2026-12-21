@@ -6,7 +6,9 @@
 // скорее всего, что-то сломается: телефон запретит то, о чём бот не сказал
 // (docs/source-contract.md, `permissions`).
 
-const PLACE = /^(https?:\/\/)?(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*(:\d{1,5})?$/;
+// As the app reads it (SourceManifest): a scheme — http, https, ws, wss —
+// or none, a host or `*.` before it, a port.
+const PLACE = /^((https?|wss?):\/\/)?(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*(:\d{1,5})?$/;
 
 /** Годна ли ссылка из `downloads`: только https, не длиннее 300. */
 const isDownload = (link) => typeof link === 'string' && link.startsWith('https://') && link.length <= 300;
@@ -71,9 +73,24 @@ export function checkBot(manifest, files) {
   }
   if (Array.isArray(manifest.downloads) && manifest.downloads.length > 5) warnings.push('downloads: больше пяти ссылок — телефон покажет первые пять');
 
-  // Секрет с умолчанием — уже не секрет.
-  for (const setting of manifest.settings ?? []) {
-    if (setting?.type === 'secret' && setting.default) errors.push(`настройка «${setting.key}»: у secret не может быть default`);
+  // Настройки — плагина и каждой половины. Секрет с умолчанием — уже не
+  // секрет; список берёт варианты у расширения плагина.
+  const extensions = Array.isArray(manifest.extensions) ? manifest.extensions : [];
+  const settings = [
+    ...(manifest.settings ?? []),
+    ...Object.values(manifest.sections ?? {}).flatMap((section) => section?.settings ?? []),
+  ];
+  for (const setting of settings) {
+    const name = `настройка «${setting?.key}»`;
+    if (!['choice', 'toggle', 'text', 'secret', 'list'].includes(setting?.type)) {
+      warnings.push(`${name}: тип «${setting?.type}» приложение не знает — её не будет`);
+    }
+    if (setting?.type === 'secret' && setting.default) errors.push(`${name}: у secret не может быть default`);
+    if (setting?.type === 'list') {
+      if (typeof setting.source !== 'string' || !setting.source) errors.push(`${name}: у list нет source — расширения, которое отдаёт варианты`);
+      else if (!extensions.includes(setting.source)) warnings.push(`${name}: source «${setting.source}» нет в extensions — приложение его не вызовет`);
+      if (setting.many !== undefined && typeof setting.many !== 'boolean') warnings.push(`${name}: many — true или false`);
+    }
   }
 
   // Код не проверяется: поиск по шаблонам обходит кто угодно, а на честных

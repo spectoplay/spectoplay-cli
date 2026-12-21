@@ -85,6 +85,8 @@ interface Collection {
   artwork?: string | null;
   /** `#RRGGBB` — a card without a picture is this colour. */
   color?: string | null;
+  /** Opens a whole row of collections — `sectionPage(page)` — rather than `playlist(id)`: an archive of chats. */
+  page?: string | null;
 }
 
 /** What a tap does: opens `playlist(id)` or starts `radio(seed)`. */
@@ -114,10 +116,25 @@ interface CollectionsSection {
   title: string;
   items: Collection[];
   more?: { page: string };
-  /** Every playlist of the account, unpicked. */
-  mine?: boolean;
-  /** `list` — lines down the screen, the picture beside the words, rather than a row of cards: a musician's latest release. */
-  layout?: 'list';
+  /**
+   * Every playlist of the account, unpicked: the listener ticks which the
+   * home shows, in the plugin's settings («<title> on Home»). `true` — an
+   * untouched one shows when its name could be music's; `'all'` — every one.
+   */
+  mine?: boolean | 'all';
+  /**
+   * With `mine`: the extension (in manifest.extensions) the listener searches
+   * to add more to the row — `(query) => ({ items: Collection[] })`, cards with
+   * the same ids as the row's. The app keeps what was added, first in the row.
+   */
+  pick?: string;
+  /** With `mine` and no `title` — one row under a tab of that name: what the settings call it. */
+  name?: string;
+  /**
+   * `list` — lines down the screen, the picture beside the words, rather than a row of cards;
+   * `grid` — a grid down the screen, as the library's own playlists.
+   */
+  layout?: 'list' | 'grid';
 }
 
 /** Picks: small or large. */
@@ -147,8 +164,14 @@ type Section = TracksSection | CollectionsSection | PicksSection | FiltersSectio
 /** home's answer: the sections, and with tabs the first tab's — the rest through `tab`. */
 interface Home {
   sections: Section[];
-  /** The bot's tabs, the first of which `sections` is (capabilities.tabs). */
+  /** The bot's tabs, the first of which `sections` is; the rest through `tab(id)`. */
   tabs?: { id: string; title: string }[];
+  /**
+   * `'search'` — one more page before the tabs, the magnifier its tab: the
+   * app calls `tab('mine')`, which starts with a `search` section — and with
+   * the words, `tab('mine', { query })`. Opened on the first tab all the same.
+   */
+  mine?: 'search';
   /** Where the first tab goes on from. */
   cursor?: string | null;
   /**
@@ -278,7 +301,7 @@ interface MusicSource {
   suggest?(query: string): Promise<{ suggestions: { text: string; note?: string | null }[] }>;
   /** capabilities.home: the plugin's home screen — as data, the app draws it. */
   home?(): Promise<Home>;
-  /** capabilities.tabs: one of home's tabs, a handful at a time; with a filter or a query, as those show it. */
+  /** One of home's tabs — and `'mine'`, home's `mine: 'search'` — a handful at a time; with a filter or a query, as those show it. Asked of any home that gives tabs. */
   tab?(id: string, options: TabOptions): Promise<TabPage>;
   /** capabilities.artist: the page of a musician of an `artists` row, by the id of their card. */
   artist?(id: string, options: CursorOptions): Promise<ArtistPage>;
@@ -296,7 +319,7 @@ interface MusicSource {
   mixTune?(seed: string): Promise<{ title?: string | null; groups: TuneGroup[] }>;
   /** capabilities.match: up to five candidates, the best first. */
   match?(record: MatchRecord): Promise<{ tracks: Track[] }>;
-  /** «All» on a row of playlists or artists. */
+  /** «All» on a row of playlists or artists, and a card with `page`. */
   sectionPage?(cursor: string): Promise<Page<Collection>>;
   /**
    * capabilities.download: your leave to keep a track on the phone, and
@@ -312,6 +335,11 @@ interface MusicSource {
   signOut?(): Promise<{ signedIn: boolean }>;
   /** The answer to `captcha`: the token from the check page. */
   captcha?(token: string): Promise<Ok>;
+  /**
+   * The plugin's own calls, named in manifest.extensions: a `list` setting's
+   * `source`, a row's `pick` — `(query) => ({ items })`.
+   */
+  [extension: string]: ((...args: any[]) => Promise<unknown>) | undefined;
 }
 
 /** Where the plugin puts itself: `globalThis.source = { … }`. */

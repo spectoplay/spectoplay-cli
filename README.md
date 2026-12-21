@@ -7,7 +7,7 @@ No dependencies. It needs [Node.js](https://nodejs.org) 22 or newer, and Google 
 ## Install
 
 ```
-npm install -g https://github.com/spectoplay/spectoplay-cli/archive/refs/tags/v0.1.0.tar.gz
+npm install -g https://github.com/spectoplay/spectoplay-cli/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 Check it: `spectoplay` prints the list of commands.

@@ -44,12 +44,18 @@ export function checkAnswer(method, answer, { manifest, runtime, capabilities })
   const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
   const stringOrNull = (value) => value === null || value === undefined || typeof value === 'string';
 
+  // A picture is fetched by the app itself, not by the plugin's page: its
+  // host need not be in permissions.domains.
   function picture(at, url) {
     if (url == null) return;
     if (typeof url !== 'string') return error(at, 'the picture is not a string');
     if (url.startsWith('data:')) return;
+    // One the plugin hands over itself, by its `thumb` extension.
+    if (url.startsWith('bot://')) {
+      if (!(manifest?.extensions ?? []).includes('thumb')) warning(at, 'a bot:// picture, but no thumb in extensions — it will not load');
+      return;
+    }
     if (!url.startsWith('https://')) warning(at, 'the picture is not https — it may not load on the phone');
-    else if (!allowed(url, places)) warning(at, `${new URL(url).host} is not in permissions.domains`);
   }
 
   function track(at, t) {
@@ -84,7 +90,24 @@ export function checkAnswer(method, answer, { manifest, runtime, capabilities })
       if (!isObject(c)) return error(here, 'not an object');
       if (c.id === undefined || c.id === null || c.id === '') error(here, 'no id — it will not open');
       if (typeof c.title !== 'string') error(here, 'no title');
+      // A card that opens a whole row — sectionPage(page) — rather than tracks.
+      if (c.page !== undefined && c.page !== null && (typeof c.page !== 'string' || !c.page)) error(here, 'page is the cursor sectionPage takes, a string');
       picture(here, c.artwork);
+    });
+  }
+
+  /** An extension the answer names: one the manifest's extensions list. */
+  function extension(at, name, what) {
+    if (typeof name !== 'string' || !name) return error(at, `${what} is the name of an extension, a string`);
+    if (!(manifest?.extensions ?? []).includes(name)) warning(at, `${what} "${name}" is not in the manifest's extensions — the app will not call it`);
+  }
+
+  function tabs(at, list) {
+    if (list === undefined) return;
+    if (!Array.isArray(list)) return error(at, 'tabs is not a list');
+    list.forEach((t, i) => {
+      if (typeof t?.id !== 'string' || !t.id) error(`${at} · ${i + 1}`, 'no id — tab(id) needs it');
+      if (typeof t?.title !== 'string') error(`${at} · ${i + 1}`, 'no title');
     });
   }
 
@@ -97,13 +120,15 @@ export function checkAnswer(method, answer, { manifest, runtime, capabilities })
     if (open.radio && !capabilities.radio) warning(at, 'opens a radio, but there is no capabilities.radio');
   }
 
-  function sections(at, list) {
+  /** [inTab]: the answer is a tab's — home with tabs, tab(id) — where a search field and filters work. */
+  function sections(at, list, { inTab = false } = {}) {
     if (list === undefined) return;
     if (!Array.isArray(list)) return error(at, 'sections is not a list');
     list.forEach((s, i) => {
       const here = `${at} · section ${i + 1}${s?.title ? ` "${s.title}"` : ''}`;
       if (!isObject(s)) return error(here, 'not an object');
-      if (typeof s.title !== 'string') warning(here, 'no title');
+      // A search field and a row of filters have none of their own.
+      if (typeof s.title !== 'string' && s.type !== 'search' && s.type !== 'filters') warning(here, 'no title');
       switch (s.type) {
         case 'tracks':
           tracks(here, s.items);
@@ -116,6 +141,27 @@ export function checkAnswer(method, answer, { manifest, runtime, capabilities })
         case 'artists':
           collections(here, s.items);
           if (s.more !== undefined && typeof s.more?.page !== 'string') error(here, 'more is { page: cursor } for sectionPage');
+          if (s.layout !== undefined && s.layout !== 'list' && s.layout !== 'grid') warning(here, `layout "${s.layout}" — list or grid; left out, a row`);
+          if (s.mine !== undefined && s.mine !== true && s.mine !== 'all') warning(here, 'mine is true or "all"');
+          if (s.pick !== undefined) {
+            extension(here, s.pick, 'pick');
+            if (!s.mine) warning(here, 'pick without mine — the app offers it only for the account\'s own row');
+          }
+          if (s.name !== undefined && typeof s.name !== 'string') error(here, 'name is a string');
+          if (s.mine && !s.title && !s.name) warning(here, 'the account\'s own row with no title and no name — the settings will call it «Playlists on Home»');
+          break;
+        case 'filters':
+          if (!Array.isArray(s.items) || !s.items.length) return error(here, 'filters with no items');
+          s.items.forEach((f, j) => {
+            if (typeof f?.id !== 'string' || !f.id) error(`${here} · ${j + 1}`, 'no id — tab(id, { filter }) needs it');
+            if (typeof f?.title !== 'string') error(`${here} · ${j + 1}`, 'no title');
+          });
+          if (s.items.filter((f) => f?.selected).length > 1) warning(here, 'more than one filter selected');
+          if (!inTab) warning(here, 'filters work on a tab only — tab(id, { filter })');
+          break;
+        case 'search':
+          if (typeof s.hint !== 'string') warning(here, 'no hint — the field will say nothing');
+          if (!inTab) warning(here, 'a search field works on a tab only — tab(id, { query })');
           break;
         case 'picks':
           if (!Array.isArray(s.items)) return error(here, 'items is not a list');
@@ -145,9 +191,33 @@ export function checkAnswer(method, answer, { manifest, runtime, capabilities })
       cursor('answer', answer.cursor);
       sections('answer', answer.sections);
       break;
-    case 'home':
+    case 'home': {
+      const tabbed = Array.isArray(answer.tabs) && answer.tabs.length > 0;
       if (!Array.isArray(answer.sections)) error('answer', 'no sections');
-      else sections('home', answer.sections);
+      else sections('home', answer.sections, { inTab: tabbed });
+      tabs('tabs', answer.tabs);
+      cursor('answer', answer.cursor);
+      // A page before the tabs, the magnifier its tab: tab("mine").
+      if (answer.mine !== undefined && answer.mine !== 'search') warning('mine', 'the app knows only "search"');
+      if (answer.mine === 'search' && !tabbed) error('mine', '"search" is drawn beside the tabs — there are none');
+      if (answer.mix !== undefined && answer.mix !== null) {
+        if (typeof answer.mix?.title !== 'string' || typeof answer.mix?.seed !== 'string') error('mix', 'mix is { title, seed }');
+        else if (!capabilities.radio) warning('mix', 'a mix plays through radio, but there is no capabilities.radio');
+      }
+      break;
+    }
+    case 'tab':
+      if (!Array.isArray(answer.sections)) error('answer', 'no sections');
+      else sections('tab', answer.sections, { inTab: true });
+      cursor('answer', answer.cursor);
+      break;
+    case 'artist':
+      if (typeof answer.title !== 'string') error('answer', 'no title');
+      picture('artwork', answer.artwork);
+      if (answer.play !== undefined && answer.play !== null) opens('play', answer.play);
+      if (!Array.isArray(answer.sections)) error('answer', 'no sections');
+      else sections('artist', answer.sections);
+      cursor('answer', answer.cursor);
       break;
     case 'sectionPage':
       collections('items', answer.items);
@@ -176,8 +246,11 @@ export function checkAnswer(method, answer, { manifest, runtime, capabilities })
       answer.formats.forEach((f, i) => {
         const here = `format ${i + 1}`;
         if (typeof f?.url !== 'string') return error(here, 'no url');
-        if (!f.url.startsWith('https://') && !f.url.startsWith('http://')) error(here, 'url is not an address');
-        else if (!allowed(f.url, places)) warning(here, `${new URL(f.url).host} is not in permissions.domains`);
+        // The app's player, or its proxy, fetches the sound itself: the host
+        // need not be in permissions.domains. bot:// — the plugin hands the
+        // bytes over itself, by its `bytes` extension.
+        if (!f.url.startsWith('https://') && !f.url.startsWith('http://') && !f.url.startsWith('bot://')) error(here, 'url is not an address');
+        else if (f.url.startsWith('bot://') && !(manifest?.extensions ?? []).includes('bytes')) error(here, 'a bot:// address, but no bytes in extensions — nothing hands the sound over');
         if (typeof f.mime !== 'string') warning(here, 'no mime — the player will have to guess');
         if (proxy === 'chunked' && (!f.init || !f.index)) error(here, 'playback.proxy is chunked, but there are no init and index');
       });

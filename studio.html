@@ -90,6 +90,12 @@
   .track.playing .t { color: var(--accent); }
 
   .picks { display: flex; gap: 8px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+  .apptabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .apptabs button { border-radius: 10px; padding: 6px 12px; }
+  .apptabs button.on { background: var(--ink); color: var(--bg); }
+  .field { display: flex; gap: 8px; margin: 4px 0 10px; }
+  .field input { flex: 1; }
   .pick { padding: 8px 14px; border-radius: 10px; color: #fff; font-weight: 600; cursor: pointer; background: #555 center/cover; }
   .picks.large { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   .picks.large .pick { height: 90px; display: flex; align-items: flex-end; font-size: 16px; }
@@ -235,9 +241,22 @@ function render(view, answer) {
   const result = answer.result ?? {};
   const out = el('div');
   switch (view.method) {
-    case 'home':
-      out.append(...(result.sections ?? []).map(section));
+    case 'home': {
+      // The tabs along the bar, as the app draws them: the magnifier first
+      // when «Моё» is a search (mine: "search"), the first tab open.
+      const first = result.tabs?.[0]?.id;
+      if (result.tabs?.length) out.append(appTabs(result, first));
+      out.append(...(result.sections ?? []).map((s) => section(s, first)));
       if (!result.sections?.length) out.append(el('div', { className: 'empty', textContent: 'The home screen is empty.' }));
+      break;
+    }
+    case 'tab':
+      if (homeTabs) out.append(appTabs(homeTabs, view.args[0]));
+      out.append(...(result.sections ?? []).map((s) => section(s, view.args[0])));
+      if (!result.sections?.length) out.append(el('div', { className: 'empty', textContent: 'Nothing on this tab.' }));
+      break;
+    case 'artist':
+      out.append(...(result.sections ?? []).map((s) => section(s)));
       break;
     case 'search':
     case 'playlist':
@@ -263,9 +282,26 @@ function render(view, answer) {
 
 const caps = () => bot?.capabilities ?? {};
 
-function section(s) {
+/** The home's tabs, kept to draw them over each tab's page as well. */
+let homeTabs = null;
+
+function appTabs(home, open) {
+  homeTabs = home;
+  const row = el('div', { className: 'apptabs' });
+  if (home.mine === 'search') {
+    row.append(el('button', { className: open === 'mine' ? 'on' : '', textContent: '🔍', title: 'tab("mine") — «Моё» as a search', onclick: () => show({ method: 'tab', args: ['mine', { cursor: null }], title: 'Search' }) }));
+  }
+  for (const t of home.tabs ?? []) {
+    row.append(el('button', { className: open === t.id ? 'on' : '', textContent: t.title, onclick: () => show({ method: 'tab', args: [t.id, { cursor: null }], title: t.title }) }));
+  }
+  return row;
+}
+
+/** [tab]: the tab the section is on — what its search field and filters ask. */
+function section(s, tab) {
   const block = el('section', { className: 'block' });
-  const h = el('h2', {}, s.title || '', el('span', { className: 'kind', textContent: s.type + (s.layout ? ' · ' + s.layout : '') + (s.size ? ' · ' + s.size : '') }));
+  const marks = [s.type, s.layout, s.size, s.mine && 'mine' + (s.mine === 'all' ? ': all' : ''), s.pick && 'pick: ' + s.pick, s.name && 'name: ' + s.name].filter(Boolean);
+  const h = el('h2', {}, s.title || '', el('span', { className: 'kind', textContent: marks.join(' · ') }));
   if (s.more?.playlist || s.more?.radio) h.append(el('a', { textContent: 'All ›', onclick: () => openThing(s.more, s.title) }));
   if (s.more?.page) h.append(el('a', { textContent: 'All ›', onclick: () => show({ method: 'sectionPage', args: [s.more.page], title: s.title }) }));
   block.append(h);
@@ -279,8 +315,26 @@ function section(s) {
       }
       break;
     case 'playlists':
-    case 'artists':
-      block.append(el('div', { className: 'row' }, (s.items ?? []).map((c) => collectionCard(c, s.type === 'artists'))));
+    case 'artists': {
+      const round = s.type === 'artists' || s.shape === 'round';
+      if (s.layout === 'list') block.append(el('div', { className: 'list' }, (s.items ?? []).map((c) => collectionRow(c))));
+      else block.append(el('div', { className: s.layout === 'grid' ? 'grid' : 'row' }, (s.items ?? []).map((c) => collectionCard(c, round))));
+      break;
+    }
+    case 'search': {
+      // Sent — tab(id, { query }): its answer in place of all under it.
+      const input = el('input', { placeholder: s.hint || 'search' });
+      const send = () => input.value.trim() && show({ method: 'tab', args: [tab, { cursor: null, query: input.value.trim() }], title: 'Search: ' + input.value.trim() });
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') send();
+      };
+      if (!tab) block.append(el('div', { className: 'empty', textContent: 'A search field works on a tab only.' }));
+      else block.append(el('div', { className: 'field' }, input, el('button', { textContent: 'Search', onclick: send })));
+      break;
+    }
+    case 'filters':
+      // A tap — tab(id, { filter }): its answer in place of what is under the row.
+      block.append(el('div', { className: 'apptabs' }, (s.items ?? []).map((f) => el('button', { className: f.selected ? 'on' : '', textContent: f.title, onclick: () => tab && show({ method: 'tab', args: [tab, { cursor: null, filter: f.id }], title: f.title }) }))));
       break;
     case 'picks': {
       const box = el('div', { className: 'picks' + (s.size === 'large' ? ' large' : '') });
@@ -327,11 +381,25 @@ function trackCard(t) {
 function collectionCard(c, round) {
   return el(
     'div',
-    { className: 'card' + (round ? ' round' : ''), title: c.id, onclick: () => show({ method: 'playlist', args: [c.id, { cursor: null }], title: c.title }) },
+    { className: 'card' + (round ? ' round' : ''), title: c.id, onclick: () => openCollection(c) },
     cover(c.artwork, c.title, !c.artwork && c.color ? c.color : null),
     el('div', { className: 't', textContent: c.title }),
     el('div', { className: 's', textContent: c.subtitle ?? '' }),
   );
+}
+
+/** A card's tap: its page — sectionPage(page) — or its playlist. */
+function openCollection(c) {
+  if (c.page) show({ method: 'sectionPage', args: [c.page], title: c.title });
+  else show({ method: 'playlist', args: [c.id, { cursor: null }], title: c.title });
+}
+
+/** A collection as a line, for a row with layout list: the picture beside the words. */
+function collectionRow(c) {
+  const row = el('div', { className: 'track', title: c.id, onclick: () => openCollection(c) });
+  row.append(cover(c.artwork, c.title, !c.artwork && c.color ? c.color : null), el('div', {}, el('div', { className: 't', textContent: c.title }), el('div', { className: 's', textContent: [c.subtitle, c.page && 'opens sectionPage(' + JSON.stringify(c.page) + ')'].filter(Boolean).join(' · ') })));
+  row.append(el('span'), el('span'));
+  return row;
 }
 
 function trackRow(t) {
@@ -555,9 +623,11 @@ function drawBot(next) {
   const notes = [...bot.errors.map((text) => ({ level: 'error', text })), ...bot.warnings.map((text) => ({ level: 'warning', text }))];
   const calls = new Set(bot.calls);
   if (calls.size) {
-    for (const name of ['home', 'playlist', 'radio', 'match', 'suggest', 'onAir']) {
-      if (caps()[name] && !calls.has(name)) notes.push({ level: 'error', text: `capabilities.${name} is there, but source has no function ${name}` });
-      if (!caps()[name] && calls.has(name)) notes.push({ level: 'warning', text: `source.${name} is there, but not declared in capabilities — the app will not call it` });
+    // A capability and the function it promises. tab() needs none: the app
+    // asks it of a home that gives tabs.
+    for (const [name, fn] of [['home', 'home'], ['playlist', 'playlist'], ['radio', 'radio'], ['match', 'match'], ['suggest', 'suggest'], ['onAir', 'onAir'], ['artist', 'artist']]) {
+      if (caps()[name] && !calls.has(fn)) notes.push({ level: 'error', text: `capabilities.${name} is there, but source has no function ${fn}` });
+      if (!caps()[name] && calls.has(fn)) notes.push({ level: 'warning', text: `source.${fn} is there, but not declared in capabilities — the app will not call it` });
     }
     for (const name of ['open', 'search', 'stream']) if (!calls.has(name)) notes.push({ level: 'error', text: `no required ${name}` });
   }

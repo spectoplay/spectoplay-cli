@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // spectoplay — the plugin author's tool (mpsp before it was published; the
 // formats keep the name). See docs/bots-and-backup.md, §4. Published as
-// github.com/spectoplay/spectoplay-cli: this folder without attest.mjs,
-// which is the server's alone.
+// github.com/spectoplay/spectoplay-cli: this folder without attest.mjs and
+// owner.mjs, which are the server's and its owner's alone.
 //
 //   spectoplay new <folder> [--name "Name"]   a new plugin: a starter that works at once
 //   spectoplay studio [folder] [--port 8687] the studio: the plugin in Chrome on this computer, as on the phone
@@ -10,7 +10,9 @@
 //   spectoplay check [folder]                check the manifest and the code without running them
 //   spectoplay pack [folder]                 a package: the code encrypted with the plugin key, signed with the author's (§2)
 //   spectoplay key [folder]                  the plugin key again, to give with the package
-//   spectoplay keys / stitch                 the stitching server's key, and stitching locally, for testing
+//
+// The stitching server's owner's — its key, and stitching locally — are in
+// owner.mjs, which is not published either.
 //
 // dev serves the bot's folder over HTTP to the phone: over Wi-Fi, and over
 // the cable as well (`adb reverse` makes this computer the phone's
@@ -27,7 +29,7 @@
 // Russian: the stitching server shares them and sends them to its Telegram
 // bot's users.
 //
-// No dependencies: Node 20+ (22+ for the studio).
+// No dependencies: Node 22+ (the studio needs it; the rest would do on 20).
 
 import fs from 'node:fs';
 import http from 'node:http';
@@ -40,7 +42,7 @@ import { checkBot } from './check.mjs';
 import { checkFolder } from './folder.mjs';
 import { qrSvg, qrTerminal } from './qr.mjs';
 import { studio } from './studio.mjs';
-import { makePackage, newSigningKeys, openPackage, pluginKeyFor, stitch, writePluginKey } from './package.mjs';
+import { makePackage, newSigningKeys, pluginKeyFor, writePluginKey } from './package.mjs';
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -84,12 +86,7 @@ if (command === 'check') {
   await pack();
 } else if (command === 'key') {
   await showKey();
-} else if (command === 'keys') {
-  await keys();
-} else if (command === 'stitch') {
-  await stitchLocally();
 } else {
-  // keys and stitch are the stitching server's owner's, and stay out of the list.
   console.log('spectoplay new <folder> [--name "Name"]     — a new plugin from the starter');
   console.log('spectoplay studio [folder] [--port 8687]   — the studio: the plugin in Chrome, as on the phone');
   console.log('spectoplay dev [folder] [--port 8686]      — the capsule: the plugin from this computer on the phone');
@@ -183,37 +180,6 @@ async function showKey() {
     process.exit(1);
   }
   console.log(writePluginKey(await pluginKeyFor(await authorKey(), result.manifest.id)));
-}
-
-// --- keys, stitch ----------------------------------------------------------
-
-async function keys() {
-  const made = await newSigningKeys();
-  const kid = option('kid', `k${new Date().toISOString().slice(0, 10)}`);
-  console.log(JSON.stringify({ kid, ...made }, null, 2));
-  console.log(grey('\n  The whole JSON — to the server only (wrangler secret put SERVER_KEY).'));
-  console.log(grey('  publicKey and kid — into the app (StitchedBots.serverKeys).'));
-}
-
-async function stitchLocally() {
-  const pkgPath = folderArg;
-  const code = option('code', '');
-  const keyPath = option('key', '');
-  if (!pkgPath || !code || !keyPath) {
-    console.log('spectoplay stitch <package> --code TUBE1… --key <server key.json>');
-    process.exit(2);
-  }
-  const serverKey = JSON.parse(fs.readFileSync(keyPath, 'utf8'));
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-  const opened = await openPackage(pkg);
-  const { manifest } = opened;
-  const result = checkBot(manifest, {});
-  report(result);
-  if (result.errors.length) process.exit(1);
-  const stitched = await stitch(opened, code, serverKey);
-  const out = path.resolve(option('out', `${manifest.handle}.mpsi`));
-  fs.writeFileSync(out, JSON.stringify(stitched));
-  console.log(green(`  ✓ ${out}`));
 }
 
 // --- dev -------------------------------------------------------------------

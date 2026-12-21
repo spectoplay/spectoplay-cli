@@ -1,6 +1,6 @@
 {
   "name": "spectoplay-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write, try and pack plugins for Specto Play: the studio, the capsule and the package.",
   "type": "module",
   "bin": {
@@ -16,7 +16,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "homepage": "https://github.com/spectoplay/spectoplay-plugins",
   "repository": {
