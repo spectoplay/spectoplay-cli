@@ -53,6 +53,8 @@ interface VideoPlaylist {
   artwork?: string | null;
   /** The card opens the screen `page(page)` rather than `playlist(id)`: an archive of chats, say. */
   page?: string | null;
+  /** The card opens `channel(channel)` rather than `playlist(id)`: a series with its poster, description and episodes. Needs capabilities.channel. */
+  channel?: string | null;
 }
 
 /** A line with an icon: opens `playlist(playlist)`, or with `page` the screen `page(page)` (a list that is not of videos). */

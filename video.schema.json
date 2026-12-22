@@ -341,6 +341,11 @@
           "type": "string",
           "minLength": 1,
           "description": "The card opens the screen page(id), not a list of videos: an archive of chats, say."
+        },
+        "channel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The card opens channel(id), not a list of videos: a series with its poster, description and episodes."
         }
       },
       "required": [

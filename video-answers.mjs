@@ -170,7 +170,9 @@ export function checkVideoAnswer(method, answer, { manifest, runtime, capabiliti
             if (!isObject(p)) return;
             picture(card, p.artwork);
             if (p.page) openPage(card);
-            else openPlaylist(card);
+            else if (p.channel) {
+              if (!capabilities.channel) warnOnce(card, 'opens channel(id), but there is no capabilities.channel — a tap will open nothing');
+            } else openPlaylist(card);
           });
           if (s.shape === 'round' && s.layout !== 'list') warning(here, 'shape round is drawn in a list only — elsewhere as wide');
           if (s.pick !== undefined) {

@@ -649,6 +649,7 @@ function videoLine(v, shape) {
 
 function openPlaylistCard(p) {
   if (p.page) show({ method: 'page', args: [p.page, { cursor: null }], title: p.title });
+  else if (p.channel) openChannel(p.channel, p.title);
   else show({ method: 'playlist', args: [p.id, { cursor: null }], title: p.title });
 }
 
