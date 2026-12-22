@@ -11,7 +11,7 @@
   "protocol": 1,
   "kind": "music",
   "permissions": {
-    "domains": ["incompetech.com"]
+    "domains": ["www.soundhelix.com"]
   },
   "runtime": {
     "type": "webview",

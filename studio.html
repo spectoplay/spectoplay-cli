@@ -119,6 +119,59 @@
   .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; text-align: center; margin-left: 4px; }
   .badge:empty { display: none; }
 
+  /* The video half: cards by shape, laid out by layout — as VideoSections draws them. */
+  header .halves { display: flex; gap: 4px; background: var(--chip); padding: 3px; border-radius: 10px; }
+  header .halves[hidden], footer .player[hidden] { display: none; }
+  header .halves button { border: 0; background: transparent; padding: 4px 12px; }
+  header .halves button.on { background: var(--panel); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+  .vrow { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .vgrid.tall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .vlist { display: flex; flex-direction: column; gap: 2px; }
+  .vcard { cursor: pointer; min-width: 0; }
+  .vrow .vcard { width: 240px; flex: none; }
+  .vrow .vcard.tall { width: 150px; }
+  .vfeature { display: flex; flex-direction: column; gap: 16px; }
+  .vfeature .vcard { max-width: 720px; }
+  .pic { position: relative; border-radius: 10px; overflow: hidden; background: var(--chip) center/cover no-repeat; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 22px; }
+  .pic.wide { aspect-ratio: 16 / 9; } .pic.poster, .pic.vertical { aspect-ratio: 2 / 3; } .pic.round { border-radius: 50%; aspect-ratio: 1; }
+  .pic .len { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.75); color: #fff; font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 4px; }
+  .pic .live { position: absolute; left: 6px; bottom: 6px; background: #e03131; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+  .pic .over { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 8px 8px; background: linear-gradient(transparent, rgba(0,0,0,.75)); font-size: 13px; font-weight: 600; text-align: left; }
+  .pic .over small { display: block; font-weight: 400; opacity: .85; }
+  .vcard .meta { display: flex; gap: 10px; margin-top: 8px; }
+  .vcard .meta .face { width: 32px; height: 32px; border-radius: 50%; flex: none; background: var(--chip) center/cover; display: grid; place-items: center; font-size: 13px; color: #fff; }
+  .vcard .t { font-weight: 550; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .vcard .s { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vline { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+  .vline.small { grid-template-columns: 64px minmax(0, 1fr); }
+  .vline:hover, .lrow:hover { background: var(--chip); }
+  .vline .t { font-weight: 550; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .vline .s { color: var(--muted); font-size: 12px; }
+  .lrow { display: flex; gap: 12px; align-items: center; padding: 8px 6px; border-radius: 8px; cursor: pointer; }
+  .lrow .icon { width: 40px; height: 40px; border-radius: 50%; background: var(--chip) center/cover; display: grid; place-items: center; font-size: 18px; flex: none; }
+  .lrow .s { color: var(--muted); font-size: 12px; }
+  section.block.joined > h2 { font-size: 13px; font-weight: 550; color: var(--muted); }
+  section.block.lined { border-top: 1px solid var(--line); padding-top: 14px; }
+  .channel-head .banner { aspect-ratio: 6 / 1; border-radius: 12px; background: var(--chip) center/cover; margin-bottom: 12px; }
+  .channel-head .who { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+  .channel-head .who .face { width: 72px; height: 72px; border-radius: 50%; background: var(--chip) center/cover; flex: none; }
+  .channel-head .who h1 { margin: 0; font-size: 22px; }
+  .channel-head .sub { color: var(--muted); white-space: pre-line; font-size: 13px; }
+  .channel-head .about { color: var(--muted); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 6px 0; }
+  .watch video { width: 100%; max-height: 60vh; background: #000; border-radius: 12px; }
+  .watch h1 { font-size: 18px; margin: 10px 0 4px; }
+  .watch .s { color: var(--muted); font-size: 13px; }
+  .watch .description { white-space: pre-wrap; font-size: 13px; background: var(--chip); border-radius: 10px; padding: 10px 12px; margin: 10px 0; max-height: 220px; overflow: auto; }
+  .watch .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .formats { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 16px; }
+  .formats td, .formats th { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+  .formats th { color: var(--muted); font-weight: 500; }
+  .formats code { font-size: 11px; word-break: break-all; }
+  .sheet { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .sheet label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .sheet select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+
   @media (max-width: 860px) {
     main { grid-template-columns: 1fr; }
     #answer { border-left: 0; border-top: 1px solid var(--line); max-height: 40vh; }
@@ -129,6 +182,7 @@
 <header>
   <span class="name" id="name">Studio</span>
   <span class="meta" id="meta"></span>
+  <div class="halves" id="halves" hidden></div>
   <span class="status" id="status">…</span>
   <span class="spacer"></span>
   <button id="login" hidden>Sign In</button>
@@ -148,7 +202,7 @@
 </main>
 
 <footer>
-  <div class="player">
+  <div class="player" id="player">
     <div class="now" id="now"><div class="t">Nothing playing</div><div class="s">tap a track — the studio calls stream</div></div>
     <audio id="audio" controls preload="none"></audio>
   </div>
@@ -177,25 +231,31 @@ const el = (tag, props = {}, ...children) => {
 };
 
 let bot = null;
+// The half on the screen: music or video, for a plugin of both.
+let half = 'music';
 // What is on the screen — to call it again once the bot is restarted.
 let current = null;
 const back = [];
 
 // --- calls ---------------------------------------------------------------------
 
-async function call(method, args) {
-  const response = await fetch('/call', { method: 'POST', body: JSON.stringify({ method, args }) });
+/** A call of the half on the screen; [raw] — by this very name, unchecked: an extension. */
+async function call(method, args, raw = false) {
+  const response = await fetch('/call', { method: 'POST', body: JSON.stringify({ half, method, args, raw }) });
   return response.json();
 }
 
 /** A call shown on the screen: [title] over it, the answer on the right. */
 async function show(view, { push = true } = {}) {
+  view.half ??= half;
+  if (view.half !== half) return;
   if (push && current) back.push(current);
   current = view;
   $('view').replaceChildren(el('div', { className: 'empty' }, 'Calling ' + view.method + '…'));
   const answer = await call(view.method, view.args);
+  if (current !== view) return;
   showAnswer(view, answer);
-  $('view').replaceChildren(crumbs(view, answer), render(view, answer));
+  $('view').replaceChildren(crumbs(view, answer), view.half === 'video' ? renderVideo(view, answer) : render(view, answer));
 }
 
 function crumbs(view, answer) {
@@ -222,7 +282,8 @@ function showAnswer(view, answer) {
 
 // --- as in the app ---------------------------------------------------------------
 
-function render(view, answer) {
+/** What went wrong, as the app would take it — or null when nothing did. */
+function failed(answer) {
   if (answer.failure) return el('div', { className: 'failure', textContent: answer.failure });
   if (answer.error) {
     const text = {
@@ -238,6 +299,12 @@ function render(view, answer) {
     }[answer.error.code] ?? answer.error.code;
     return el('div', { className: 'failure' }, el('b', { textContent: text }), el('div', { textContent: answer.error.message }));
   }
+  return null;
+}
+
+function render(view, answer) {
+  const failure = failed(answer);
+  if (failure) return failure;
   const result = answer.result ?? {};
   const out = el('div');
   switch (view.method) {
@@ -280,7 +347,7 @@ function render(view, answer) {
   return out;
 }
 
-const caps = () => bot?.capabilities ?? {};
+const caps = () => bot?.halves?.[half]?.capabilities ?? {};
 
 /** The home's tabs, kept to draw them over each tab's page as well. */
 let homeTabs = null;
@@ -358,11 +425,30 @@ function openThing(open, title) {
   else if (open.radio) show({ method: 'radio', args: [open.radio, { cursor: null }], title: open.title || title });
 }
 
+/** Pictures the plugin hands over itself, bot://…, by its thumb extension: asked once each. */
+const botPictures = new Map();
+
+/** [url] as the background of [box]: an address as it is, a bot:// one asked of the plugin. */
+function paint(box, url) {
+  if (!url) return;
+  if (!url.startsWith('bot://')) {
+    box.style.backgroundImage = `url("${url}")`;
+    return;
+  }
+  if (!botPictures.has(url)) {
+    botPictures.set(
+      url,
+      call('thumb', [url], true).then((answer) => (answer.result?.data ? `data:image/jpeg;base64,${answer.result.data}` : null)),
+    );
+  }
+  botPictures.get(url).then((data) => data && (box.style.backgroundImage = `url("${data}")`));
+}
+
 /** A cover: the plugin's picture, and without one a drawn one, as in the app. */
 function cover(url, title, color) {
   const box = el('div', { className: 'cover' });
   if (url) {
-    box.style.backgroundImage = `url("${url}")`;
+    paint(box, url);
   } else {
     let hue = 0;
     for (const ch of title || '?') hue = (hue * 31 + ch.charCodeAt(0)) % 360;
@@ -495,22 +581,585 @@ function play(stream, id) {
 
 $('audio').addEventListener('error', () => log({ level: 'error', text: 'the studio player could not play it: ' + ($('audio').error?.message || 'the format or the address') }));
 
+// --- the video half -------------------------------------------------------------
+//
+// As the app draws it (lib/view/pages/video): a section is what is inside
+// (type), how it is laid out (layout) and the shape of its cards (shape).
+// A page is its sections and a cursor; a search field, a row of filters and
+// «More» put their answer in place on the page, as the app does.
+
+const LINK_ICONS = { later: '🕒', liked: '👍', history: '↺', videos: '▶', archive: '🗄', link: '🔗' };
+
+const vcaps = () => (half === 'video' ? caps() : {});
+
+/** A picture of [shape], with what the app writes on it. */
+function picture(url, title, shape = 'wide') {
+  const box = el('div', { className: 'pic ' + shape });
+  if (url) paint(box, url);
+  else {
+    let hue = 0;
+    for (const ch of title || '?') hue = (hue * 31 + ch.charCodeAt(0)) % 360;
+    box.style.background = `linear-gradient(135deg, hsl(${hue} 55% 45%), hsl(${(hue + 40) % 360} 60% 30%))`;
+    box.textContent = (title || '?').trim().slice(0, 1).toUpperCase();
+  }
+  return box;
+}
+
+const length = (s) => (s == null ? null : s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + ':' + String(Math.round(s % 60)).padStart(2, '0') : minutes(s));
+// A number and an ISO date the app writes its own way; words as the service wrote them.
+const views = (v) => (typeof v === 'number' || /^\d+$/.test(v ?? '') ? Number(v).toLocaleString('en') + ' views' : v);
+const date = (d) => (/^\d{4}-\d\d-\d\d/.test(d ?? '') ? new Date(d).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' }) : d);
+const under = (v) => [v.channel, views(v.views), date(v.published)].filter(Boolean).join(' · ');
+
+function videoPicture(v, shape) {
+  const pic = picture(v.artwork, v.title, shape);
+  if (v.live) pic.append(el('span', { className: 'live', textContent: 'LIVE' }));
+  else if (v.duration != null && shape !== 'vertical') pic.append(el('span', { className: 'len', textContent: length(v.duration) }));
+  if (shape === 'vertical') pic.append(el('div', { className: 'over' }, v.title || '', el('small', { textContent: views(v.views) ?? '' })));
+  return pic;
+}
+
+function face(url, name) {
+  const box = el('div', { className: 'face' });
+  if (url) paint(box, url);
+  else {
+    box.style.background = '#666';
+    box.textContent = (name || '?').trim().slice(0, 1).toUpperCase();
+  }
+  return box;
+}
+
+/** A video as a card: its picture, and under it — or, upright, on it — its words. */
+function videoCard(v, shape, wideList) {
+  const card = el('div', { className: 'vcard' + (shape === 'wide' ? '' : ' tall'), title: v.id, onclick: () => watch(v) });
+  card.append(videoPicture(v, shape));
+  if (shape === 'vertical') return card;
+  const words = el('div', { style: 'min-width: 0' }, el('div', { className: 't', textContent: v.title }), el('div', { className: 's', textContent: under(v) }));
+  // In lists the full width, the channel's face goes before the title.
+  card.append(wideList ? el('div', { className: 'meta' }, face(v.channelArtwork, v.channel), words) : el('div', { style: 'margin-top: 6px' }, words));
+  return card;
+}
+
+/** A video as a line: a small picture beside the words. */
+function videoLine(v, shape) {
+  const line = el('div', { className: 'vline' + (shape === 'wide' ? '' : ' small'), title: v.id, onclick: () => watch(v) });
+  line.append(videoPicture(v, shape === 'wide' ? 'wide' : 'poster'), el('div', {}, el('div', { className: 't', textContent: v.title }), el('div', { className: 's', textContent: under(v) })));
+  return line;
+}
+
+function openPlaylistCard(p) {
+  if (p.page) show({ method: 'page', args: [p.page, { cursor: null }], title: p.title });
+  else show({ method: 'playlist', args: [p.id, { cursor: null }], title: p.title });
+}
+
+function playlistCard(p, shape) {
+  const card = el('div', { className: 'vcard' + (shape === 'wide' ? '' : ' tall'), title: p.id, onclick: () => openPlaylistCard(p) });
+  card.append(picture(p.artwork, p.title, shape === 'round' ? 'wide' : shape), el('div', { style: 'margin-top: 6px' }, el('div', { className: 't', textContent: p.title }), el('div', { className: 's', textContent: p.subtitle ?? '' })));
+  return card;
+}
+
+function playlistLine(p, shape) {
+  if (shape === 'round') {
+    return el('div', { className: 'lrow', title: p.id, onclick: () => openPlaylistCard(p) }, face(p.artwork, p.title), el('div', {}, el('div', { textContent: p.title }), el('div', { className: 's', textContent: [p.subtitle, p.page && 'opens page(' + JSON.stringify(p.page) + ')'].filter(Boolean).join(' · ') })));
+  }
+  const line = el('div', { className: 'vline' + (shape === 'wide' ? '' : ' small'), title: p.id, onclick: () => openPlaylistCard(p) });
+  line.append(picture(p.artwork, p.title, shape === 'wide' ? 'wide' : 'poster'), el('div', {}, el('div', { className: 't', textContent: p.title }), el('div', { className: 's', textContent: p.subtitle ?? '' })));
+  return line;
+}
+
+function openChannel(id, title) {
+  show({ method: 'channel', args: [id, { cursor: null, tab: 'home' }], title: title || id });
+}
+
+/** Cards of [type] laid out as [layout] — 3 × 3 ways, each the app's one. */
+function laidOut(type, items, layout = 'row', shape = 'wide') {
+  if (!['row', 'list', 'grid', 'feature'].includes(layout)) layout = 'row';
+  if (!['wide', 'poster', 'vertical', 'round'].includes(shape)) shape = 'wide';
+  if (type === 'videos' && shape === 'round') shape = 'wide';
+  if (shape === 'round' && layout !== 'list') shape = 'wide';
+  const card = type === 'videos' ? (v) => videoCard(v, shape, layout === 'feature') : (p) => playlistCard(p, shape);
+  const line = type === 'videos' ? (v) => videoLine(v, shape) : (p) => playlistLine(p, shape);
+  if (layout === 'list') return el('div', { className: 'vlist' }, items.map(line));
+  if (layout === 'grid') return el('div', { className: 'vgrid' + (shape === 'wide' ? '' : ' tall') }, items.map(card));
+  if (layout === 'feature') return el('div', { className: 'vfeature' }, items.map((v) => (type === 'videos' ? videoCard(v, shape, true) : playlistCard(v, shape))));
+  return el('div', { className: 'vrow' }, items.map(card));
+}
+
+/**
+ * A page of sections, drawn into [box] and kept up to date in it: [where]
+ * says what its search field and filters ask, and how it goes on —
+ * `{ search(query), filter(id), next(cursor), name }`, each answering
+ * `{ sections, cursor }`.
+ */
+function videoPage(box, sections, cursor, where) {
+  const page = { sections: [...sections], cursor, before: null };
+
+  function draw() {
+    box.replaceChildren();
+    page.sections.forEach((s, i) => box.append(videoSection(s, i)));
+    if (!page.sections.length) box.append(el('div', { className: 'empty', textContent: 'Nothing on this page.' }));
+    if (page.cursor && where.next) {
+      const more = el('button', { className: 'more', textContent: 'More (cursor ' + JSON.stringify(page.cursor) + ')' });
+      more.onclick = async () => {
+        more.disabled = true;
+        const answer = await where.next(page.cursor);
+        if (!answer) return;
+        // The next handful goes on the last section when that is a list or
+        // a grid of the same type, shape and title; else after it. A
+        // handful without a single video is the end.
+        const next = answer.sections ?? [];
+        for (const s of next) {
+          const last = page.sections.at(-1);
+          if (last && (last.layout === 'list' || last.layout === 'grid') && last.type === s.type && last.layout === s.layout && (last.shape ?? 'wide') === (s.shape ?? 'wide') && (last.title ?? '') === (s.title ?? '')) {
+            page.sections[page.sections.length - 1] = { ...last, items: [...(last.items ?? []), ...(s.items ?? [])] };
+          } else page.sections.push(s);
+        }
+        const any = next.some((s) => (s.items ?? []).length);
+        page.cursor = any ? answer.cursor ?? null : null;
+        draw();
+      };
+      box.append(more);
+    }
+  }
+
+  function videoSection(s, at) {
+    const marks = [s.type, s.layout, s.shape, s.joined && 'joined', s.mine && 'mine' + (s.mine === 'all' ? ': all' : ''), s.pick && 'pick: ' + s.pick, s.name && 'name: ' + s.name].filter(Boolean);
+    const block = el('section', { className: 'block' + (s.joined ? ' joined' : at > 0 && s.title && (s.layout ?? 'row') === 'row' ? ' lined' : '') });
+    const h = el('h2', {}, s.title || '', el('span', { className: 'kind', textContent: marks.join(' · ') }));
+    if (s.more?.playlist) h.append(el('a', { textContent: 'All ›', onclick: () => show({ method: 'playlist', args: [s.more.playlist, { cursor: null }], title: s.title }) }));
+    else if (s.more?.page) h.append(el('a', { textContent: 'All ›', onclick: () => show({ method: 'page', args: [s.more.page, { cursor: null }], title: s.title }) }));
+    else if (s.more?.search) h.append(el('a', { textContent: 'All ›', onclick: () => videoSearch(s.more.search) }));
+    block.append(h);
+    const items = s.items ?? [];
+    switch (s.type) {
+      case 'videos':
+      case 'playlists':
+        block.append(laidOut(s.type, items, s.layout, s.shape));
+        break;
+      case 'links':
+        block.append(el('div', {}, items.map((l) => el('div', { className: 'lrow', onclick: () => (l.page ? show({ method: 'page', args: [l.page, { cursor: null }], title: l.title }) : show({ method: 'playlist', args: [l.playlist, { cursor: null }], title: l.title })) }, el('div', { className: 'icon', textContent: LINK_ICONS[l.kind] ?? LINK_ICONS.link }), el('div', {}, el('div', { textContent: l.title }), el('div', { className: 's', textContent: l.page ? 'page(' + JSON.stringify(l.page) + ')' : 'playlist(' + JSON.stringify(l.playlist) + ')' }))))));
+        break;
+      case 'channels':
+        block.append(el('div', {}, items.map((c) => el('div', { className: 'lrow', title: c.id, onclick: () => openChannel(c.id, c.title) }, face(c.artwork, c.title), el('div', {}, el('div', { textContent: c.title }), el('div', { className: 's', textContent: c.subtitle ?? '' }))))));
+        break;
+      case 'filters':
+        // A tap: what the filter shows, in place of what is under the row —
+        // down to the next row of filters, or the end.
+        block.append(
+          el('div', { className: 'apptabs' }, items.map((f) =>
+            el('button', {
+              className: f.selected ? 'on' : '',
+              textContent: f.title,
+              onclick: async () => {
+                if (!where.filter || f.selected) return;
+                const answer = await where.filter(f.id);
+                if (!answer) return;
+                const end = page.sections.findIndex((x, i) => i > at && x.type === 'filters');
+                const got = answer.sections ?? [];
+                const row = got[0]?.type === 'filters' ? [] : [{ ...s, items: items.map((x) => ({ ...x, selected: x.id === f.id })) }];
+                page.sections = [...page.sections.slice(0, at), ...row, ...got, ...(end < 0 ? [] : page.sections.slice(end))];
+                page.cursor = answer.cursor ?? null;
+                draw();
+              },
+            }),
+          )),
+        );
+        if (!where.filter) block.append(el('div', { className: 'empty', textContent: `Filters do nothing on ${where.name}.` }));
+        break;
+      case 'search': {
+        // Sent: the answer in place of everything under the field; cleared:
+        // the page as it was.
+        const input = el('input', { placeholder: s.hint || 'search' });
+        const send = async () => {
+          const query = input.value.trim();
+          if (!query || !where.search) return;
+          const answer = await where.search(query);
+          if (!answer) return;
+          page.before ??= { sections: page.sections, cursor: page.cursor };
+          page.sections = [...page.before.sections.slice(0, at + 1), ...(answer.sections ?? [])];
+          page.cursor = answer.cursor ?? null;
+          draw();
+          box.querySelector('input').value = query;
+        };
+        const clear = () => {
+          if (!page.before) return;
+          page.sections = page.before.sections;
+          page.cursor = page.before.cursor;
+          page.before = null;
+          draw();
+        };
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') send();
+        };
+        if (!where.search) block.append(el('div', { className: 'empty', textContent: `A search field does nothing on ${where.name}.` }));
+        else block.append(el('div', { className: 'field' }, input, el('button', { textContent: 'Search', onclick: send }), el('button', { textContent: 'Clear', onclick: clear })));
+        break;
+      }
+      default:
+        block.append(el('div', { className: 'empty', textContent: 'The app does not know this type and will leave it out.' }));
+    }
+    return block;
+  }
+
+  draw();
+  return box;
+}
+
+/** A call made in place on the screen: its answer on the right too; null when it failed. */
+async function inPlace(method, args) {
+  const answer = await call(method, args);
+  showAnswer({ method, args }, answer);
+  if (answer.error || answer.failure) {
+    log({ level: 'error', text: `${method}: ${answer.failure ?? answer.error.code + ' — ' + answer.error.message}` });
+    return null;
+  }
+  return answer.result ?? {};
+}
+
+/** What a search field on a tab or on «Mine» does: search(query), the videos first, then its sections. */
+const searchHere = async (query) => {
+  const found = await inPlace('search', [query, { cursor: null }]);
+  return found && { sections: [...((found.items ?? []).length ? [{ type: 'videos', title: '', layout: 'list', items: found.items }] : []), ...(found.sections ?? [])], cursor: found.cursor };
+};
+
+/** The tabs over the home, as the app's bar: «Mine» pinned first — a magnifier when it is a search. */
+let videoHomeTabs = null;
+
+function videoTabs(open) {
+  const home = videoHomeTabs ?? {};
+  const row = el('div', { className: 'apptabs' });
+  if (vcaps().mine) {
+    const search = home.mine === 'search';
+    row.append(el('button', { className: open === 'mine' ? 'on' : '', textContent: search ? '🔍' : 'Mine', title: search ? 'mine() — «Mine» as a search' : 'mine()', onclick: () => show({ method: 'mine', args: [], title: search ? 'Search' : 'Mine' }) }));
+  }
+  for (const [i, t] of (home.tabs ?? []).entries()) {
+    row.append(el('button', { className: open === t.id ? 'on' : '', textContent: t.title, onclick: () => (i === 0 ? show({ method: 'home', args: [], title: 'Home' }) : show({ method: 'tab', args: [t.id, { cursor: null }], title: t.title })) }));
+  }
+  return row;
+}
+
+function renderVideo(view, answer) {
+  const failure = failed(answer);
+  if (failure) return failure;
+  const result = answer.result ?? {};
+  const out = el('div');
+  const [id, options = {}] = view.args;
+  switch (view.method) {
+    case 'home': {
+      videoHomeTabs = result;
+      const first = result.tabs?.[0]?.id;
+      if (result.tabs?.length || vcaps().mine) out.append(videoTabs(first));
+      out.append(videoPage(el('div'), result.sections ?? [], result.cursor, {
+        name: 'a home with no tabs',
+        search: searchHere,
+        filter: first && ((filter) => inPlace('tab', [first, { cursor: null, filter }])),
+        next: first && ((cursor) => inPlace('tab', [first, { cursor }])),
+      }));
+      break;
+    }
+    case 'tab':
+      if (videoHomeTabs) out.append(videoTabs(id));
+      out.append(videoPage(el('div'), result.sections ?? [], result.cursor, {
+        name: 'a tab',
+        search: searchHere,
+        filter: (filter) => inPlace('tab', [id, { cursor: null, filter }]),
+        next: (cursor) => inPlace('tab', [id, { cursor }]),
+      }));
+      break;
+    case 'mine':
+      if (videoHomeTabs) out.append(videoTabs('mine'));
+      out.append(videoPage(el('div'), result.sections ?? [], result.cursor, { name: '«Mine»', search: searchHere }));
+      break;
+    case 'page':
+      out.append(videoPage(el('div'), result.sections ?? [], result.cursor, {
+        name: 'an «All» page',
+        filter: (filter) => inPlace('page', [id, { cursor: null, filter }]),
+        next: (cursor) => inPlace('page', [id, { cursor }]),
+      }));
+      break;
+    case 'channel':
+      out.append(channelPage(view, result));
+      break;
+    case 'playlist':
+      out.append(playlistPage(view, result));
+      break;
+    case 'search':
+      out.append(searchPage(view, result));
+      break;
+    case 'stream':
+    case 'download':
+      out.append(watchPage(view, result));
+      break;
+    case 'about':
+      out.append(el('div', { className: 'watch' }, el('div', { className: 'description', textContent: result.description ?? '' }), el('div', { className: 's', textContent: [result.country, result.subscribers && result.subscribers + ' subscribers', result.views && result.views + ' views', result.videos && result.videos + ' videos', result.joined && 'joined ' + result.joined, result.url].filter(Boolean).join(' · ') }), ...(result.links ?? []).map((l) => el('div', {}, el('a', { href: /^https?:/.test(l.url) ? l.url : 'https://' + l.url, target: '_blank', textContent: l.title || l.url })))));
+      break;
+    default:
+      out.append(el('div', { className: 'empty', textContent: 'The answer is on the right.' }));
+  }
+  return out;
+}
+
+/** A channel: its header, its tabs — the magnifier first when it has a search — and the open tab's page. */
+function channelPage(view, result) {
+  const [id, options] = view.args;
+  // The header comes with the first handful; a tab opened later keeps it.
+  const head = result.channel ?? view.head;
+  view.head = head;
+  const out = el('div');
+  if (head) {
+    const box = el('div', { className: 'channel-head' });
+    if (head.banner) {
+      const banner = el('div', { className: 'banner' });
+      paint(banner, head.banner);
+      box.append(banner);
+    }
+    box.append(el('div', { className: 'who' }, face(head.artwork, head.title), el('div', {}, el('h1', { textContent: head.title }), el('div', { className: 'sub', textContent: head.subtitle ?? '' }))));
+    if (head.description) box.append(el('div', { className: 'about', textContent: head.description }));
+    const actions = el('div', { className: 'actions' });
+    if (vcaps().about) actions.append(el('button', { textContent: 'more (about)', onclick: () => show({ method: 'about', args: [id], title: head.title + ' · about' }) }));
+    if (vcaps().subscribe) actions.append(toggle('Subscribed', 'subscribed', [id], 'subscribed', (on) => ['subscribe', [id, on]]));
+    box.append(actions);
+    out.append(box);
+    const tabs = head.tabs ?? [];
+    if (tabs.length || head.search) {
+      const open = options.query !== undefined || view.searching ? '🔍' : options.tab ?? tabs[0]?.id;
+      const row = el('div', { className: 'apptabs' });
+      if (head.search) row.append(el('button', { className: open === '🔍' ? 'on' : '', textContent: '🔍', onclick: () => show({ ...view, args: [id, { cursor: null }], searching: true, head }) }));
+      for (const t of tabs) row.append(el('button', { className: open === t.id ? 'on' : '', textContent: t.title, onclick: () => show({ method: 'channel', args: [id, { cursor: null, tab: t.id }], title: view.title, head }) }));
+      out.append(row);
+      if (open === '🔍') {
+        // The magnifier's tab: only the field; what it finds is channel(id, { query }).
+        const box = el('div');
+        out.append(videoPage(box, [{ type: 'search', hint: head.search, items: [] }], null, { name: 'a channel', search: (query) => inPlace('channel', [id, { cursor: null, query }]), next: (cursor) => inPlace('channel', [id, { cursor }]) }));
+        return out;
+      }
+    }
+  }
+  const tab = options.tab;
+  out.append(videoPage(el('div'), result.sections ?? [], result.cursor, {
+    name: 'a channel',
+    search: (query) => inPlace('channel', [id, { cursor: null, query, tab }]),
+    filter: (filter) => inPlace('channel', [id, { cursor: null, filter, tab }]),
+    next: (cursor) => inPlace('channel', [id, { cursor, tab }]),
+  }));
+  return out;
+}
+
+/** A playlist: its parts as chips and its search field, from the first answer; the list, going on. */
+function playlistPage(view, result) {
+  const [id, options] = view.args;
+  const first = view.first ?? result;
+  view.first = first;
+  const out = el('div');
+  if (first.search) {
+    const input = el('input', { placeholder: first.search, value: options.query ?? '' });
+    const send = () => show({ method: 'playlist', args: [id, { cursor: null, tab: options.tab, query: input.value.trim() || undefined }], title: view.title, first }, { push: false });
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') send();
+    };
+    out.append(el('div', { className: 'field' }, input, el('button', { textContent: 'Search', onclick: send })));
+  }
+  if ((first.tabs ?? []).length > 1) {
+    const open = options.tab ?? first.tabs[0].id;
+    out.append(el('div', { className: 'apptabs' }, first.tabs.map((t) => el('button', { className: open === t.id ? 'on' : '', textContent: t.title, onclick: () => show({ method: 'playlist', args: [id, { cursor: null, tab: t.id }], title: view.title, first }, { push: false }) }))));
+  }
+  const box = el('div');
+  out.append(box);
+  // The list goes on by the cursor alone — as the player's queue asks it.
+  const list = el('div', { className: 'vlist' }, (result.items ?? []).map((v) => videoLine(v, v.short ? 'vertical' : 'wide')));
+  box.append(list);
+  if (!(result.items ?? []).length) box.append(el('div', { className: 'empty', textContent: 'Empty.' }));
+  const more = (cursor) => {
+    if (!cursor) return;
+    const button = el('button', { className: 'more', textContent: 'More (cursor ' + JSON.stringify(cursor) + ')' });
+    button.onclick = async () => {
+      button.disabled = true;
+      const answer = await inPlace('playlist', [id, { cursor }]);
+      button.remove();
+      if (!answer) return;
+      list.append(...(answer.items ?? []).map((v) => videoLine(v, v.short ? 'vertical' : 'wide')));
+      more(answer.cursor);
+    };
+    box.append(button);
+  };
+  more(result.cursor);
+  return out;
+}
+
+/** Search: the quick filters under the field, the rest beside it; found channels and playlists over the videos. */
+let searchGroups = null;
+
+async function videoSearch(query, filters = {}) {
+  show({ method: 'search', args: [query, { cursor: null, ...(Object.keys(filters).length ? { filters } : {}) }], title: 'Search: ' + query });
+}
+
+function searchPage(view, result) {
+  const [query, options] = view.args;
+  const out = el('div');
+  const chosen = options.filters ?? {};
+  if (searchGroups?.length) {
+    // A group on its first option is not sent, nor one that means nothing with what else is chosen.
+    const send = (next) => {
+      const sent = {};
+      for (const g of searchGroups) {
+        const value = next[g.id];
+        if (!value || value === g.options[0]?.id) continue;
+        const only = Object.entries(g.only ?? {});
+        if (only.some(([other, allowed]) => !allowed.includes(next[other] ?? searchGroups.find((x) => x.id === other)?.options[0]?.id))) continue;
+        sent[g.id] = value;
+      }
+      videoSearch(query, sent);
+    };
+    const quick = searchGroups.find((g) => g.quick);
+    if (quick) out.append(el('div', { className: 'apptabs' }, quick.options.map((o) => el('button', { className: (chosen[quick.id] ?? quick.options[0].id) === o.id ? 'on' : '', textContent: o.title, onclick: () => send({ ...chosen, [quick.id]: o.id }) }))));
+    const sheet = el('div', { className: 'sheet' });
+    for (const g of searchGroups) {
+      const select = el('select', { onchange: () => send({ ...chosen, [g.id]: select.value }) }, g.options.map((o) => el('option', { value: o.id, textContent: o.title, selected: (chosen[g.id] ?? g.options[0].id) === o.id })));
+      sheet.append(el('label', {}, g.title, select));
+    }
+    out.append(sheet);
+  }
+  const box = el('div');
+  out.append(box);
+  const sections = [...(result.sections ?? []), ...((result.items ?? []).length ? [{ type: 'videos', title: '', layout: 'list', items: result.items }] : [])];
+  if (!sections.length) box.append(el('div', { className: 'empty', textContent: 'Nothing found.' }));
+  else {
+    videoPage(box, sections, result.cursor, {
+      name: 'a search\'s answer',
+      next: async (cursor) => {
+        const found = await inPlace('search', [query, { cursor }]);
+        return found && { sections: [...(found.sections ?? []), ...((found.items ?? []).length ? [{ type: 'videos', title: '', layout: 'list', items: found.items }] : [])], cursor: found.cursor };
+      },
+    });
+  }
+  return out;
+}
+
+/** A button of the account's: what [ask] says now, and a tap that asks [set]. */
+function toggle(label, ask, args, field, set) {
+  const button = el('button', { textContent: label + ': …', disabled: true });
+  let on = false;
+  const draw = () => (button.textContent = label + ': ' + (on ? 'yes' : 'no'));
+  call(ask, args).then((answer) => {
+    if (answer.result && typeof answer.result[field] === 'boolean') {
+      on = answer.result[field];
+      button.disabled = false;
+      draw();
+    } else button.textContent = label + ': ' + (answer.error?.code ?? 'no answer');
+  });
+  button.onclick = async () => {
+    const [method, setArgs] = set(!on);
+    const answer = await inPlace(method, setArgs);
+    if (answer) {
+      on = !on;
+      draw();
+    }
+  };
+  return button;
+}
+
+/** Tapping a video: its stream, as the player asks it, and its page when the plugin has details. */
+function watch(v) {
+  if (v.short) log({ level: 'info', text: `${v.id} is a Short: the app opens it in its Shorts player and plays playlist("SHORTS:${v.id}") after it` });
+  show({ method: 'stream', args: [v.id], title: v.title || v.id, clip: v });
+}
+
+/** The formats the studio's browser can try, in the app's order: its own HLS needs the app, then hls, then muxed. */
+function playable(formats) {
+  const browser = document.createElement('video');
+  const hls = formats.find((f) => f.kind === 'hls' && browser.canPlayType('application/vnd.apple.mpegurl'));
+  const muxed = formats.find((f) => f.kind === 'muxed' && !String(f.url).startsWith('bot://'));
+  const picture = formats.find((f) => f.kind === 'video');
+  return hls ?? muxed ?? picture ?? null;
+}
+
+function watchPage(view, result) {
+  const id = view.args[0];
+  const out = el('div', { className: 'watch' });
+  const formats = result.formats ?? [];
+  const video = el('video', { controls: true, preload: 'metadata' });
+  video.addEventListener('error', () => log({ level: 'error', text: 'the studio player could not play it: ' + (video.error?.message || 'the format or the address') }));
+  const choice = playable(formats);
+  const notes = [];
+  if (choice) {
+    video.src = choice.url;
+    notes.push(`playing ${choice.kind}${choice.height ? ' ' + choice.height + 'p' : ''}` + (choice.kind === 'video' ? ' — the picture alone: the app joins it with the sound in its own HLS' : ''));
+    if (choice.headers && Object.keys(choice.headers).length) notes.push('needs headers — the browser will not send them, the app will');
+    video.play().catch(() => {});
+  } else if (formats.length) {
+    notes.push(formats.some((f) => String(f.url).startsWith('bot://')) ? 'a bot:// file: the app asks it of the plugin\'s bytes, the studio cannot' : 'nothing this browser plays by itself — the app may still');
+  }
+  out.append(video, el('div', { className: 's', textContent: notes.join(' · ') }));
+  const clip = result.video ?? view.clip ?? {};
+  out.append(el('h1', { textContent: clip.title ?? id }), el('div', { className: 's', textContent: under(clip) }));
+
+  // Every format, as the app sees it.
+  const table = el('table', { className: 'formats' }, el('tr', {}, ['', 'kind', 'size', 'mime', 'bitrate', 'url'].map((h) => el('th', { textContent: h }))));
+  for (const f of formats) {
+    const size = [f.width && f.height ? f.width + '×' + f.height : f.height ? f.height + 'p' : '', f.voice ? '🔊 ' + f.voice.name + (f.voice.original ? ' (original)' : '') : ''].filter(Boolean).join(' ');
+    table.append(el('tr', {}, el('td', {}, el('button', { textContent: '▶', disabled: String(f.url).startsWith('bot://'), onclick: () => ((video.src = f.url), video.play().catch(() => {})) })), el('td', { textContent: f.kind }), el('td', { textContent: size }), el('td', {}, el('code', { textContent: f.mime ?? '' })), el('td', { textContent: f.bitrate ? Math.round(f.bitrate / 1000) + ' kb/s' : '' }), el('td', {}, el('code', { textContent: String(f.url).slice(0, 120) }))));
+  }
+  out.append(table);
+  const facts = [result.expires ? 'links expire ' + new Date(result.expires * 1000).toLocaleString() : 'links do not expire', result.savable?.length && 'may be saved: ' + result.savable.map((h) => h + 'p').join(', '), result.storyboard && `storyboard: ${result.storyboard.count} frames on ${result.storyboard.sheets?.length ?? 0} sheets`].filter(Boolean);
+  out.append(el('div', { className: 's', textContent: facts.join(' · ') }));
+
+  const actions = el('div', { className: 'actions' });
+  if (vcaps().download && view.method === 'stream') actions.append(el('button', { textContent: 'Download — download(id)', onclick: () => show({ method: 'download', args: [id], title: 'Download: ' + (clip.title ?? id) }) }));
+  if (vcaps().like) actions.append(toggle('Liked', 'liked', [id], 'liked', (on) => ['like', [id, on]]));
+  if (vcaps().save) actions.append(el('button', { textContent: 'Save — lists(id)', onclick: () => inPlace('lists', [id]) }));
+  if (clip.channelId && vcaps().channel) actions.append(el('button', { textContent: 'Channel ›', onclick: () => openChannel(clip.channelId, clip.channel) }));
+  out.append(actions);
+
+  // The video's page: what details says, under the player.
+  if (vcaps().details && view.method === 'stream') {
+    const page = el('div', {}, el('div', { className: 'empty', textContent: 'Calling details…' }));
+    out.append(page);
+    call('details', [id]).then((answer) => {
+      const failure = failed(answer);
+      if (failure) return page.replaceChildren(el('b', { textContent: 'details' }), failure);
+      const d = answer.result ?? {};
+      const v = d.video ?? {};
+      page.replaceChildren();
+      page.append(el('div', { className: 's', textContent: [v.channel, v.subscribers, date(v.date), v.viewCount != null && v.viewCount.toLocaleString('en') + ' views', v.likes != null && v.likes.toLocaleString('en') + ' likes'].filter(Boolean).join(' · ') }));
+      if (v.description) page.append(el('div', { className: 'description', textContent: v.description }));
+      const next = [];
+      if (d.jam?.id) next.push(el('div', { className: 'lrow', onclick: () => show({ method: 'playlist', args: [d.jam.id, { cursor: null }], title: d.jam.title }) }, el('div', { className: 'icon', textContent: '∞' }), el('div', {}, el('div', { textContent: d.jam.title ?? 'Jam' }), el('div', { className: 's', textContent: 'first in «Up next»: playlist(' + JSON.stringify(d.jam.id) + ')' }))));
+      next.push(...(d.related ?? []).map((r) => videoLine(r, 'wide')));
+      if (next.length) page.append(el('h2', { textContent: 'Up next', style: 'font-size: 15px' }), el('div', { className: 'vlist' }, next));
+      const problems = answer.problems ?? [];
+      for (const p of problems) page.append(el('div', { className: 'problem ' + p.level }, el('b', { textContent: 'details · ' + p.at + ': ' }), p.text));
+    });
+  }
+  return out;
+}
+
 // --- the calls up top --------------------------------------------------------------
 
 const FORMS = {
-  home: { title: 'Home', need: 'home' },
-  search: { title: 'Search' },
-  playlist: { title: 'Playlist', need: 'playlist' },
-  radio: { title: 'Radio', need: 'radio' },
-  match: { title: 'Match', need: 'match' },
-  custom: { title: 'Any call' },
+  music: {
+    home: { title: 'Home', need: 'home' },
+    search: { title: 'Search' },
+    playlist: { title: 'Playlist', need: 'playlist' },
+    radio: { title: 'Radio', need: 'radio' },
+    match: { title: 'Match', need: 'match' },
+    custom: { title: 'Any call' },
+  },
+  video: {
+    home: { title: 'Home', need: 'home' },
+    search: { title: 'Search' },
+    playlist: { title: 'Playlist', need: 'playlist' },
+    channel: { title: 'Channel', need: 'channel' },
+    stream: { title: 'Video' },
+    custom: { title: 'Any call' },
+  },
 };
 let form = 'home';
+const forms = () => FORMS[half] ?? FORMS.music;
 
 function drawTabs() {
   const tabs = $('tabs');
   tabs.replaceChildren();
-  for (const [key, f] of Object.entries(FORMS)) {
+  for (const [key, f] of Object.entries(forms())) {
     if (f.need && !caps()[f.need]) continue;
     tabs.append(el('button', { className: key === form ? 'on' : '', textContent: f.title, onclick: () => ((form = key), drawTabs(), drawForm(), key === 'home' && go()) }));
   }
@@ -538,21 +1187,28 @@ function drawForm() {
   }
   if (form === 'search') {
     const q = field('words to search for');
-    const options = el('input', { placeholder: 'options JSON: {"playlists": true}', style: 'max-width: 260px' });
-    inputs = [q, options];
-    box.append(q, options, el('button', { className: 'primary', textContent: 'Search', onclick: go }));
+    if (half === 'video') {
+      inputs = [q];
+      box.append(q, el('button', { className: 'primary', textContent: 'Search', onclick: go }));
+    } else {
+      const options = el('input', { placeholder: 'options JSON: {"playlists": true}', style: 'max-width: 260px' });
+      inputs = [q, options];
+      box.append(q, options, el('button', { className: 'primary', textContent: 'Search', onclick: go }));
+    }
     if (caps().suggest) suggestUnder(q, box);
-  } else if (form === 'playlist' || form === 'radio') {
-    inputs = [field(form === 'playlist' ? 'playlist id' : 'track id or radio seed')];
+  } else if (form === 'playlist' || form === 'radio' || form === 'channel' || form === 'stream') {
+    const hint = { playlist: 'playlist id', radio: 'track id or radio seed', channel: 'channel id', stream: 'video id' }[form];
+    inputs = [field(hint)];
     box.append(inputs[0], el('button', { className: 'primary', textContent: 'Call', onclick: go }));
   } else if (form === 'match') {
     inputs = [field('title'), field('artist'), field('seconds')];
     box.append(...inputs, el('button', { className: 'primary', textContent: 'Match', onclick: go }));
   } else {
-    const method = field('method: video.home, session…');
+    const method = field(half === 'video' ? 'method: details, about, an extension…' : 'method: session, an extension…');
     const args = el('textarea', { placeholder: 'arguments as a JSON list: ["words", {"cursor": null}]' });
-    inputs = [method, args];
-    box.append(method, args, el('button', { className: 'primary', textContent: 'Call', onclick: go }));
+    const raw = el('label', { style: 'display: flex; gap: 4px; align-items: center; color: var(--muted); font-size: 12px', title: 'By this very name: an extension, with no prefix and no check' }, el('input', { type: 'checkbox' }), 'as named');
+    inputs = [method, args, raw.querySelector('input')];
+    box.append(method, args, raw, el('button', { className: 'primary', textContent: 'Call', onclick: go }));
   }
   inputs[0]?.focus();
 }
@@ -587,11 +1243,19 @@ function parse(text, fallback) {
   }
 }
 
-function go() {
+async function go() {
   back.length = 0;
   current = null;
   const value = (i) => inputs[i]?.value ?? '';
   if (form === 'home') return show({ method: 'home', args: [], title: 'Home' });
+  if (form === 'search' && half === 'video') {
+    // The filters the search screen offers, asked once a start.
+    if (searchGroups === null && caps().searchFilters) {
+      const answer = await inPlace('searchFilters', []);
+      searchGroups = (answer?.groups ?? []).filter((g) => g?.id && (g.options ?? []).length > 1);
+    }
+    return videoSearch(value(0));
+  }
   if (form === 'search') {
     const options = parse(value(1), {});
     if (options === undefined) return;
@@ -599,52 +1263,94 @@ function go() {
   }
   if (form === 'playlist') return show({ method: 'playlist', args: [value(0), { cursor: null }], title: value(0) });
   if (form === 'radio') return show({ method: 'radio', args: [value(0), { cursor: null }], title: 'Radio' });
+  if (form === 'channel') return openChannel(value(0));
+  if (form === 'stream') return show({ method: 'stream', args: [value(0)], title: value(0) });
   if (form === 'match') return show({ method: 'match', args: [{ title: value(0), artist: value(1) || null, duration: Number(value(2)) || null }], title: 'Match' });
   const args = parse(value(1), []);
   if (args === undefined) return;
-  return show({ method: value(0).trim(), args: Array.isArray(args) ? args : [args], title: value(0) });
+  const method = value(0).trim();
+  if (inputs[2]?.checked) {
+    // By its own name: shown as it came, on the right.
+    const answer = await call(method, Array.isArray(args) ? args : [args], true);
+    showAnswer({ method, args }, answer);
+    return;
+  }
+  return show({ method, args: Array.isArray(args) ? args : [args], title: method });
 }
 
 // --- the bot -------------------------------------------------------------------------
+
+/** A capability and the functions it promises, for each half. tab() needs none: the app asks it of a home that gives tabs. */
+const PROMISES = {
+  music: [['home', ['home']], ['playlist', ['playlist']], ['radio', ['radio']], ['match', ['match']], ['suggest', ['suggest']], ['onAir', ['onAir']], ['artist', ['artist']], ['played', ['played']], ['download', ['download']]],
+  video: [['home', ['home']], ['playlist', ['playlist']], ['details', ['details']], ['channel', ['channel']], ['suggest', ['suggest']], ['searchFilters', ['searchFilters']], ['mine', ['mine']], ['about', ['about']], ['like', ['liked', 'like']], ['save', ['lists', 'keep']], ['subscribe', ['subscribed', 'subscribe']], ['download', ['download']]],
+};
 
 function drawBot(next) {
   const first = !bot;
   bot = next;
   const m = bot.manifest ?? {};
+  const halves = Object.keys(bot.halves ?? {});
+  const switched = !halves.includes(half);
+  if (switched) half = halves[0] ?? 'music';
   document.title = 'Studio · ' + (m.name ?? 'plugin');
   $('name').textContent = m.name ?? bot.folder;
-  $('meta').textContent = [m.handle, m.version, bot.kind, bot.origin].filter(Boolean).join(' · ');
+  $('meta').textContent = [m.handle, m.version, bot.kind, bot.halves?.[half]?.origin].filter(Boolean).join(' · ');
   const broken = bot.errors.length;
   $('status').className = 'status ' + (broken ? 'bad' : 'ok');
   $('status').textContent = broken ? '✗ does not build' : '✓ started ' + new Date().toTimeString().slice(0, 8);
-  $('login').hidden = !(m.auth && m.auth.type === 'webview' && m.auth.login);
+  $('login').hidden = !bot.halves?.[half]?.login;
+  // Music plays below; a video plays on its own page.
+  $('player').hidden = half === 'video';
+
+  // Music | Video, for a plugin of both.
+  $('halves').hidden = halves.length < 2;
+  $('halves').replaceChildren(...halves.map((name) => el('button', { className: name === half ? 'on' : '', textContent: name === 'music' ? 'Music' : 'Video', onclick: () => switchHalf(name) })));
 
   // What is missing: promised and not there, there and not promised.
   const notes = [...bot.errors.map((text) => ({ level: 'error', text })), ...bot.warnings.map((text) => ({ level: 'warning', text }))];
-  const calls = new Set(bot.calls);
-  if (calls.size) {
-    // A capability and the function it promises. tab() needs none: the app
-    // asks it of a home that gives tabs.
-    for (const [name, fn] of [['home', 'home'], ['playlist', 'playlist'], ['radio', 'radio'], ['match', 'match'], ['suggest', 'suggest'], ['onAir', 'onAir'], ['artist', 'artist']]) {
-      if (caps()[name] && !calls.has(fn)) notes.push({ level: 'error', text: `capabilities.${name} is there, but source has no function ${fn}` });
-      if (!caps()[name] && calls.has(fn)) notes.push({ level: 'warning', text: `source.${fn} is there, but not declared in capabilities — the app will not call it` });
+  for (const name of halves) {
+    const calls = new Set(bot.halves[name].calls);
+    if (!calls.size) continue;
+    const own = bot.halves[name].capabilities ?? {};
+    const prefix = halves.length > 1 ? name + ': ' : '';
+    for (const [capability, fns] of PROMISES[name]) {
+      for (const fn of fns) {
+        if (own[capability] && !calls.has(fn)) notes.push({ level: 'error', text: `${prefix}capabilities.${capability} is there, but source has no function ${fn}` });
+        if (!own[capability] && calls.has(fn)) notes.push({ level: 'warning', text: `${prefix}source.${fn} is there, but capabilities.${capability} is not — the app will not call it` });
+      }
     }
-    for (const name of ['open', 'search', 'stream']) if (!calls.has(name)) notes.push({ level: 'error', text: `no required ${name}` });
+    for (const fn of ['open', 'search', 'stream']) if (!calls.has(fn)) notes.push({ level: 'error', text: `${prefix}no required ${fn}` });
   }
-  if (bot.kind && !String(bot.kind).includes('music')) notes.push({ level: 'warning', text: 'The studio draws cards for music only so far; video calls go through «Any call»' });
   $('notes').replaceChildren(...notes.map((n) => el('div', { className: 'note ' + n.level, textContent: (n.level === 'error' ? '✗ ' : '! ') + n.text })));
 
-  if (!FORMS[form] || (FORMS[form].need && !caps()[FORMS[form].need])) form = caps().home ? 'home' : 'search';
+  if (!forms()[form] || (forms()[form].need && !caps()[forms()[form].need])) form = caps().home ? 'home' : 'search';
   drawTabs();
-  if (first) drawForm();
+  if (first || switched) drawForm();
   if (broken) return;
   // The bot restarted — what was on the screen is asked for again.
-  if (current) show(current, { push: false });
-  else if (first && caps().home) show({ method: 'home', args: [], title: 'Home' });
+  searchGroups = null;
+  if (current && !switched) show(current, { push: false });
+  else if ((first || switched) && caps().home) show({ method: 'home', args: [], title: 'Home' });
+}
+
+function switchHalf(name) {
+  if (name === half) return;
+  half = name;
+  back.length = 0;
+  current = null;
+  videoHomeTabs = null;
+  homeTabs = null;
+  searchGroups = null;
+  form = caps().home ? 'home' : 'search';
+  $('view').replaceChildren(el('div', { className: 'empty' }, 'Choose a call above.'));
+  drawBot(bot);
+  drawForm();
+  if (caps().home) show({ method: 'home', args: [], title: 'Home' });
 }
 
 $('reload').onclick = () => fetch('/reload', { method: 'POST' });
-$('login').onclick = () => fetch('/login', { method: 'POST' });
+$('login').onclick = () => fetch('/login', { method: 'POST', body: JSON.stringify({ half }) });
 
 // --- logs ----------------------------------------------------------------------------
 

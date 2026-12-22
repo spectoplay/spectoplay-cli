@@ -127,7 +127,15 @@
         "radio": { "description": "source.radio — an endless selection.", "type": "boolean" },
         "match": { "description": "source.match — find one particular record.", "type": "boolean" },
         "onAir": { "description": "source.onAir — what is on the air now.", "type": "boolean" },
-        "download": { "description": "source.download — your leave to keep a track or a video on the phone, and where from. Without it the app downloads nothing of this plugin and shows no «Download».", "type": "boolean" }
+        "download": { "description": "source.download — your leave to keep a track or a video on the phone, and where from. Without it the app downloads nothing of this plugin and shows no «Download».", "type": "boolean" },
+        "details": { "description": "Video: source.details — a video's page: its description and what to watch next.", "type": "boolean" },
+        "channel": { "description": "Video: source.channel — a channel as a page.", "type": "boolean" },
+        "mine": { "description": "Video: source.mine — the account's own page («Mine»): history, liked, playlists.", "type": "boolean" },
+        "searchFilters": { "description": "Video: source.searchFilters — filters that narrow a search.", "type": "boolean" },
+        "like": { "description": "Video: source.liked and source.like — the account's like on a video.", "type": "boolean" },
+        "save": { "description": "Video: source.lists and source.keep — a video saved to the account's playlists.", "type": "boolean" },
+        "subscribe": { "description": "Video: source.subscribed and source.subscribe — a subscription to a channel.", "type": "boolean" },
+        "about": { "description": "Video: source.about — a channel's whole description and its facts.", "type": "boolean" }
       }
     },
     "playback": {
@@ -142,7 +150,7 @@
     "auth": {
       "type": "object",
       "properties": {
-        "type": { "description": "none — no sign-in; webview — sign in on the plugin's own page; steps — the app asks what the plugin's signIn() asks for, one step at a time (phone, code, password).", "enum": ["none", "webview", "steps"] },
+        "type": { "description": "none — no sign-in; webview — sign in on the plugin's own page; steps — the app asks what the plugin's signIn() asks for, one step at a time (phone, code, password): for the app's own plugins only, a plugin added from a file is never asked.", "enum": ["none", "webview", "steps"] },
         "login": { "description": "The sign-in page.", "type": "string", "pattern": "^https://" },
         "logout": { "description": "The sign-out page, when the sign-in lives beyond the plugin too.", "type": "string", "pattern": "^https://" },
         "optional": { "description": "Works without signing in; signing in only adds its own.", "type": "boolean" },

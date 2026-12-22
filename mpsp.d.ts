@@ -113,7 +113,8 @@ interface TracksSection {
 /** A row of playlists, or of artists' round faces; «All» — `sectionPage(more.page)`. */
 interface CollectionsSection {
   type: 'playlists' | 'artists';
-  title: string;
+  /** Optional with `mine` and `name`: a row alone under a tab of that name. */
+  title?: string;
   items: Collection[];
   more?: { page: string };
   /**
@@ -330,14 +331,19 @@ interface MusicSource {
   download?(trackId: string): Promise<Stream>;
   /** capabilities.onAir: what a station is broadcasting now. */
   onAir?(trackId: string, channelId: string | null): Promise<{ track: Track | null }>;
-  /** For plugins with a sign-in only. */
-  session?(): Promise<{ signedIn: boolean; name?: string | null }>;
+  /**
+   * For plugins with a sign-in only. A plugin that keeps several accounts
+   * also gives them all, the active one marked, and whether one more can be
+   * added (extensions useAccount and addAccount).
+   */
+  session?(): Promise<{ signedIn: boolean; name?: string | null; accounts?: { id: string; name: string; active?: boolean }[]; canAdd?: boolean }>;
   signOut?(): Promise<{ signedIn: boolean }>;
   /** The answer to `captcha`: the token from the check page. */
   captcha?(token: string): Promise<Ok>;
   /**
    * The plugin's own calls, named in manifest.extensions: a `list` setting's
-   * `source`, a row's `pick` — `(query) => ({ items })`.
+   * `source`, a row's `pick` — `(query) => ({ items })`; `thumb` and `bytes`
+   * for `bot://` addresses the plugin hands over itself.
    */
   [extension: string]: ((...args: any[]) => Promise<unknown>) | undefined;
 }

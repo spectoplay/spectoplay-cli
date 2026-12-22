@@ -20,10 +20,11 @@
 //   3. turn its answer into tracks — the track() function below.
 
 /** The plugin's tracks: id, title, artist, length in seconds and where the sound is. */
+const HELIX = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-';
 const TRACKS = [
-  { id: 'bossa-antigua', title: 'Bossa Antigua', artist: 'Kevin MacLeod', duration: 283, url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bossa%20Antigua.mp3' },
-  { id: 'pixelland', title: 'Pixelland', artist: 'Kevin MacLeod', duration: 234, url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Pixelland.mp3' },
-  { id: 'clean-soul', title: 'Clean Soul', artist: 'Kevin MacLeod', duration: 307, url: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clean%20Soul.mp3' },
+  { id: 'helix-1', title: 'SoundHelix Song 1', artist: 'T. Schürger', duration: 373, url: HELIX + '1.mp3' },
+  { id: 'helix-2', title: 'SoundHelix Song 2', artist: 'T. Schürger', duration: 426, url: HELIX + '2.mp3' },
+  { id: 'helix-3', title: 'SoundHelix Song 3', artist: 'T. Schürger', duration: 344, url: HELIX + '3.mp3' },
 ];
 
 /**
@@ -77,5 +78,5 @@ globalThis.source = {
 
   // More if you like: home, playlist, radio, suggest, match. Declare each in
   // manifest.json → capabilities as well, or the app will not call it. How
-  // they look in practice — bots/musicshowcase.
+  // they look in practice — examples/music-showcase in the guide.
 };

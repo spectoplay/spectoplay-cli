@@ -236,7 +236,9 @@ export function checkAnswer(method, answer, { manifest, runtime, capabilities })
       tracks('tracks', answer.tracks);
       if (Array.isArray(answer.tracks) && answer.tracks.length > 5) warning('answer', 'more than five candidates');
       break;
-    case 'stream': {
+    // download: the same shape — what is kept, saved the way it plays.
+    case 'stream':
+    case 'download': {
       track('track', answer.track);
       if (!Array.isArray(answer.formats) || !answer.formats.length) {
         error('formats', 'empty — nothing to play');

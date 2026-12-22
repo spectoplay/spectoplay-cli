@@ -1,6 +1,6 @@
 {
   "name": "spectoplay-cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Write, try and pack plugins for Specto Play: the studio, the capsule and the package.",
   "type": "module",
   "bin": {
@@ -11,7 +11,9 @@
     "*.html",
     "*.json",
     "mpsp.d.ts",
+    "video.d.ts",
     "template/",
+    "template-video/",
     "README.md",
     "LICENSE"
   ],

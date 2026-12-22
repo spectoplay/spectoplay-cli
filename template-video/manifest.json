@@ -1,0 +1,32 @@
+{
+  "$schema": "{{schema}}",
+  "id": "{{id}}",
+  "handle": "{{handle}}",
+  "name": "{{name}}",
+  "description": "",
+  "author": "",
+  "color": "#7A5AF8",
+  "catalog": "{{handle}}",
+  "version": "0.1.0",
+  "protocol": 1,
+  "kind": "video",
+  "permissions": {
+    "domains": []
+  },
+  "runtime": {
+    "type": "webview",
+    "files": ["api.js"],
+    "origin": "https://example.com"
+  },
+  "capabilities": {
+    "search": {},
+    "home": true,
+    "playlist": true
+  },
+  "playback": {
+    "proxy": "none"
+  },
+  "auth": {
+    "type": "none"
+  }
+}

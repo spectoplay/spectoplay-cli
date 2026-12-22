@@ -17,6 +17,11 @@
 // address receives nothing. A file saved — the bot is built and started
 // over.
 //
+// Both halves: a plugin of music and video is called as the app calls it —
+// the video half's calls as `video.<name>` on the plugin's page, or by
+// their own names on a page of the half's own (`sections.video.runtime`),
+// which gets an «engine» tab of its own.
+//
 // No dependencies: Node 22+ (WebSocket) and Chrome or Chromium.
 
 import fs from 'node:fs';
@@ -27,6 +32,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkFolder } from './folder.mjs';
 import { checkAnswer, checkFailure } from './answers.mjs';
+import { checkVideoAnswer } from './video-answers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -38,14 +44,36 @@ const time = () => new Date().toTimeString().slice(0, 8);
 
 // --- the bot's page ------------------------------------------------------------
 
-/** The bot's music half: its page, what it can do and how it plays. */
-function musicPart(manifest) {
-  const section = manifest.sections?.music;
-  return {
-    runtime: { ...manifest.runtime, ...(section?.runtime ?? {}), playback: section?.playback ?? manifest.playback },
-    capabilities: section?.capabilities ?? manifest.capabilities ?? {},
-    kind: manifest.sections ? Object.keys(manifest.sections).join(' + ') : manifest.kind,
-  };
+/** Calls of the whole plugin: asked by their own names in either half. */
+const SHARED = new Set(['open', 'session', 'signOut', 'captcha']);
+
+/**
+ * The bot's halves, music and video, as the app sees them (SourceManifest):
+ * what each can do and how it plays, which page answers it — `main`, the
+ * plugin's own, or the half's when it has a runtime of its own — and the
+ * prefix of its calls there.
+ */
+function halvesOf(manifest) {
+  const halves = {};
+  for (const half of ['music', 'video']) {
+    const section = manifest.sections?.[half];
+    if (manifest.sections ? !section : (manifest.kind ?? 'music') !== half) continue;
+    const own = section?.runtime;
+    halves[half] = {
+      runtime: { ...manifest.runtime, ...(own ?? {}), playback: section?.playback ?? manifest.playback },
+      capabilities: section?.capabilities ?? manifest.capabilities ?? {},
+      page: own ? half : 'main',
+      prefix: manifest.sections && half === 'video' && !own ? 'video.' : '',
+      auth: (own && section?.auth) || manifest.auth,
+    };
+  }
+  return halves;
+}
+
+/** What [half] answers on its page: the page's functions, without its prefix. */
+function callsOf(half, all) {
+  if (half.prefix) return all.filter((name) => name.startsWith(half.prefix) || SHARED.has(name)).map((name) => name.replace(half.prefix, ''));
+  return all.filter((name) => !name.startsWith('video.'));
 }
 
 const may = (manifest, name) => typeof manifest.permissions?.[name] === 'string' && manifest.permissions[name].trim() !== '';
@@ -231,11 +259,12 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
     process.exit(1);
   }
 
-  // What is in the folder now: the manifest, its problems and the music half's files.
+  // What is in the folder now: the manifest, its problems, its halves and files.
   let bot = null;
-  // The «engine» tab: its CDP session and whether the page is up.
-  let tab = null;
-  let loading = null;
+  // The «engine» tabs, by page — `main`, or a half's own: each one's CDP
+  // session, whether its page is up and opened.
+  const tabs = new Map();
+  const loading = new Map();
   const clients = new Set();
 
   function tell(event) {
@@ -243,7 +272,7 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
     for (const client of clients) client.write(line);
   }
 
-  function say(level, text) {
+  function sayAs(level, text) {
     const paint = level === 'error' ? red : level === 'warning' ? yellow : (s) => s;
     console.log(grey(time() + ' plugin ') + paint(text));
     tell({ kind: 'log', level, text });
@@ -252,12 +281,14 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
   function readBot() {
     const result = checkFolder(folder);
     const manifest = result.manifest;
-    const part = manifest ? musicPart(manifest) : null;
+    const halves = manifest ? halvesOf(manifest) : {};
     const files = {};
     if (manifest && !result.errors.length) {
-      for (const file of part.runtime.files ?? []) files[file] = fs.readFileSync(path.join(folder, file), 'utf8');
+      for (const file of manifest.runtime.files ?? []) files[file] = fs.readFileSync(path.join(folder, file), 'utf8');
     }
-    return { ...result, ...part, files, settings: Object.fromEntries((manifest?.settings ?? []).filter((s) => s.default !== undefined).map((s) => [s.key, String(s.default)])) };
+    // The defaults, the plugin's and each half's, as the app passes them to open.
+    const settings = [...(manifest?.settings ?? []), ...Object.values(manifest?.sections ?? {}).flatMap((s) => s?.settings ?? [])];
+    return { ...result, halves, files, settings: Object.fromEntries(settings.filter((s) => s.default !== undefined).map((s) => [s.key, String(s.default)])) };
   }
 
   function summary() {
@@ -266,10 +297,13 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
       manifest: bot.manifest,
       errors: bot.errors,
       warnings: bot.warnings,
-      capabilities: bot.capabilities ?? {},
-      kind: bot.kind,
-      origin: bot.runtime?.origin,
-      calls: tab?.calls ?? [],
+      kind: Object.keys(bot.halves).join(' + '),
+      halves: Object.fromEntries(
+        Object.entries(bot.halves).map(([name, half]) => [
+          name,
+          { capabilities: half.capabilities, origin: half.runtime.origin, calls: callsOf(half, tabs.get(half.page)?.calls ?? []), login: half.auth?.type === 'webview' && !!half.auth.login },
+        ]),
+      ),
     };
   }
 
@@ -297,15 +331,20 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
       console.log(grey(`${time()} Chrome closed — the studio closes too`));
       process.exit(0);
     }
-    if (!tab || message.sessionId !== tab.session) {
-      // The «engine» tab was closed — the next call opens a new one.
-      if (message.method === 'Target.detachedFromTarget' && tab && message.params.sessionId === tab.session) {
-        tab = null;
-        loading = null;
+    // The «engine» tab was closed — the next call opens a new one.
+    if (message.method === 'Target.detachedFromTarget') {
+      for (const [key, open] of tabs) {
+        if (open.session !== message.params.sessionId) continue;
+        tabs.delete(key);
+        loading.delete(key);
       }
       return;
     }
+    const tab = [...tabs.values()].find((open) => open.session === message.sessionId);
+    if (!tab) return;
     const params = message.params;
+    // Whose page said it, when the plugin has more than one.
+    const say = (level, text) => sayAs(level, tabs.size > 1 ? `[${tab.key}] ${text}` : text);
     switch (message.method) {
       case 'Fetch.requestPaused': {
         // The bot's page in place of the site's answer; everything else as it is.
@@ -370,10 +409,10 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
     }
   });
 
-  async function openTab() {
+  async function openTab(key) {
     const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', background: true });
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
-    const session = { session: sessionId, targetId, expecting: false, page: '', origin: '', calls: [] };
+    const session = { key, session: sessionId, targetId, expecting: false, page: '', origin: '', calls: [] };
     await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*', resourceType: 'Document', requestStage: 'Request' }] }, sessionId);
     await cdp.send('Runtime.enable', {}, sessionId);
     await cdp.send('Network.enable', {}, sessionId);
@@ -381,16 +420,24 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
     return session;
   }
 
-  /** Builds the bot's page again and waits until it says what it can do. */
-  async function start() {
+  /** The page [key] — `main` or a half's own — and what runs on it. */
+  function runtimeOf(key) {
+    const half = Object.values(bot.halves).find((h) => h.page === key);
+    return key === 'main' ? { ...bot.manifest.runtime, playback: half?.runtime.playback } : half.runtime;
+  }
+
+  /** Builds the page [key] again and waits until it says what it can do. */
+  async function start(key) {
     if (bot.errors.length) throw new Error('the plugin does not build: ' + bot.errors.join('; '));
-    if (!tab) tab = await openTab();
-    const origin = new URL(bot.runtime.origin).origin;
+    if (!tabs.has(key)) tabs.set(key, await openTab(key));
+    const tab = tabs.get(key);
+    const runtime = runtimeOf(key);
+    const origin = new URL(runtime.origin).origin;
     tab.origin = origin;
-    tab.page = pageOf(bot.manifest, bot.runtime, bot.files);
+    tab.page = pageOf(bot.manifest, runtime, bot.files);
     tab.expecting = true;
     tab.opened = false;
-    await cdp.send('Network.setUserAgentOverride', { userAgent: bot.runtime.agent === 'desktop' ? desktopAgent : phoneAgent }, tab.session);
+    await cdp.send('Network.setUserAgentOverride', { userAgent: runtime.agent === 'desktop' ? desktopAgent : phoneAgent }, tab.session);
     await cdp.send('Page.navigate', { url: origin + '/' }, tab.session);
     const until = Date.now() + 15000;
     while (Date.now() < until) {
@@ -398,7 +445,7 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
         const { result } = await cdp.send('Runtime.evaluate', { expression: 'typeof __studio === "function" && __studioCalls()', returnByValue: true }, tab.session);
         if (result.value) {
           tab.calls = result.value;
-          return;
+          return tab;
         }
       } catch {
         // The page is still loading.
@@ -408,18 +455,21 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
     throw new Error('the plugin\'s page did not come up in 15 seconds — see the errors above');
   }
 
-  function ready() {
-    if (!loading) {
-      loading = start().catch((e) => {
-        loading = null;
-        throw e;
-      });
+  function ready(key) {
+    if (!loading.has(key)) {
+      loading.set(
+        key,
+        start(key).catch((e) => {
+          loading.delete(key);
+          throw e;
+        }),
+      );
     }
-    return loading;
+    return loading.get(key);
   }
 
-  async function invoke(method, args) {
-    await ready();
+  async function invoke(key, method, args) {
+    const tab = await ready(key);
     const { result, exceptionDetails } = await cdp.send(
       'Runtime.evaluate',
       { expression: `__studio(${JSON.stringify(method)}, ${JSON.stringify(JSON.stringify(args))})`, awaitPromise: true, returnByValue: true },
@@ -429,20 +479,28 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
     return JSON.parse(result.value);
   }
 
-  /** A call as the app makes it: open first. */
-  async function call(method, args) {
-    await ready();
+  /**
+   * A call as the app makes it, of [halfName]: open first, then the half's
+   * call by the name its page knows it. [raw] — by the very name given,
+   * unchecked: an extension (thumb, signIn), or «Any call».
+   */
+  async function call(halfName, method, args, raw = false) {
+    const half = bot.halves[halfName] ?? Object.values(bot.halves)[0];
+    if (!half) throw new Error('the plugin has neither a music nor a video half');
+    const tab = await ready(half.page);
     if (!tab.opened && method !== 'open') {
-      const opened = await invoke('open', [{ locale: 'ru', region: 'RU', settings: bot.settings }]);
-      if (opened.error) say('error', `open: ${opened.error.code} — ${opened.error.message}`);
+      const opened = await invoke(half.page, 'open', [{ locale: 'ru', region: 'RU', settings: bot.settings }]);
+      if (opened.error) sayAs('error', `open: ${opened.error.code} — ${opened.error.message}`);
       tab.opened = true;
     }
+    const name = raw || SHARED.has(method) ? method : half.prefix + method;
     const at = Date.now();
-    const answer = await invoke(method, args);
+    const answer = await invoke(half.page, name, args);
     const ms = Date.now() - at;
-    const problems = answer.error ? checkFailure(answer.error) : checkAnswer(method, answer.result, bot);
+    const part = { manifest: bot.manifest, runtime: half.runtime, capabilities: half.capabilities, calls: callsOf(half, tab.calls) };
+    const problems = answer.error ? checkFailure(answer.error) : raw ? [] : halfName === 'video' ? checkVideoAnswer(method, answer.result, part) : checkAnswer(method, answer.result, part);
     const mark = answer.error ? red(`✗ ${answer.error.code}`) : problems.some((p) => p.level === 'error') ? red('✗') : problems.length ? yellow('!') : green('✓');
-    console.log(`${grey(time())} ${method} ${mark} ${grey(ms + ' ms')}`);
+    console.log(`${grey(time())} ${name} ${mark} ${grey(ms + ' ms')}`);
     for (const p of problems) console.log((p.level === 'error' ? red : yellow)(`    ${p.at}: ${p.text}`));
     return { ...answer, ms, problems };
   }
@@ -451,9 +509,16 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
     bot = readBot();
     for (const line of bot.warnings) console.log(yellow('  ! ' + line));
     for (const line of bot.errors) console.log(red('  ✗ ' + line));
-    loading = null;
+    loading.clear();
+    // A page no half needs any more — a section's own runtime gone — is closed.
+    const pages = new Set(Object.values(bot.halves).map((half) => half.page));
+    for (const [key, open] of tabs) {
+      if (pages.has(key)) continue;
+      tabs.delete(key);
+      void cdp.send('Target.closeTarget', { targetId: open.targetId }).catch(() => {});
+    }
     try {
-      if (!bot.errors.length) await ready();
+      if (!bot.errors.length) for (const key of pages) await ready(key);
       console.log(green(`${time()} ${why}: ${bot.manifest.handle} ${bot.manifest.version}`));
     } catch (e) {
       console.log(red(`${time()} ${e.message}`));
@@ -485,8 +550,8 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
         return;
       }
       if (request.method === 'POST' && url.pathname === '/call') {
-        const { method, args } = JSON.parse(await body(request));
-        const answer = await call(method, args ?? []);
+        const { half, method, args, raw } = JSON.parse(await body(request));
+        const answer = await call(half, method, args ?? [], raw === true);
         json(response, answer);
         return;
       }
@@ -497,7 +562,8 @@ export async function studio(folder, { port = 8687, chrome: chromePath, headless
       }
       if (request.method === 'POST' && url.pathname === '/login') {
         // Signing in happens in the same profile: the bot's page sees the site's cookies.
-        const login = bot.manifest?.auth?.login;
+        const { half } = JSON.parse((await body(request)) || '{}');
+        const login = (bot.halves[half]?.auth ?? bot.manifest?.auth)?.login;
         if (login) await cdp.send('Target.createTarget', { url: login });
         json(response, { ok: !!login });
         return;

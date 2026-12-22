@@ -4,7 +4,7 @@
 // github.com/spectoplay/spectoplay-cli: this folder without attest.mjs and
 // owner.mjs, which are the server's and its owner's alone.
 //
-//   spectoplay new <folder> [--name "Name"]   a new plugin: a starter that works at once
+//   spectoplay new <folder> [--name "Name"] [--video]   a new plugin: a starter that works at once
 //   spectoplay studio [folder] [--port 8687] the studio: the plugin in Chrome on this computer, as on the phone
 //   spectoplay dev  [folder] [--port 8686]   the capsule: the plugin from this computer on the phone
 //   spectoplay check [folder]                check the manifest and the code without running them
@@ -50,7 +50,9 @@ const option = (name, fallback) => {
   const at = args.indexOf('--' + name);
   return at >= 0 && args[at + 1] ? args[at + 1] : fallback;
 };
-const folderArg = args.slice(1).find((arg, at, rest) => !arg.startsWith('--') && !(rest[at - 1] || '').startsWith('--'));
+// The options that take a value; --video and --headless take none.
+const VALUED = new Set(['--name', '--port', '--chrome', '--out']);
+const folderArg = args.slice(1).find((arg, at, rest) => !arg.startsWith('--') && !VALUED.has(rest[at - 1]));
 const folder = path.resolve(folderArg || '.');
 
 const grey = (text) => `\x1b[90m${text}\x1b[0m`;
@@ -87,7 +89,7 @@ if (command === 'check') {
 } else if (command === 'key') {
   await showKey();
 } else {
-  console.log('spectoplay new <folder> [--name "Name"]     — a new plugin from the starter');
+  console.log('spectoplay new <folder> [--video]           — a new plugin from the starter: music, or video');
   console.log('spectoplay studio [folder] [--port 8687]   — the studio: the plugin in Chrome, as on the phone');
   console.log('spectoplay dev [folder] [--port 8686]      — the capsule: the plugin from this computer on the phone');
   console.log('spectoplay check [folder]                  — check the plugin');
@@ -98,13 +100,13 @@ if (command === 'check') {
 
 // --- new -------------------------------------------------------------------
 
-// The starter is template/: a manifest and an api.js that run in the studio
-// at once. A fresh id, the handle from the folder's name, and the editor's
-// hints (manifest.schema.json, mpsp.d.ts) linked by the path from the new
-// folder to this one.
+// The starter is template/ — or, with --video, template-video/: a manifest
+// and an api.js that run in the studio at once. A fresh id, the handle from
+// the folder's name, and the editor's hints (manifest.schema.json, mpsp.d.ts
+// or video.d.ts) linked by the path from the new folder to this one.
 function newBot() {
   if (!folderArg) {
-    console.log('spectoplay new <folder> [--name "Name"]   — for example: spectoplay new my-plugin');
+    console.log('spectoplay new <folder> [--name "Name"] [--video]   — for example: spectoplay new my-plugin');
     process.exit(2);
   }
   if (fs.existsSync(folder) && fs.readdirSync(folder).length) {
@@ -114,6 +116,7 @@ function newBot() {
   const handle = path.basename(folder).toLowerCase().replace(/[^a-z0-9_]+/g, '_');
   const name = option('name', handle);
   const here = path.dirname(fileURLToPath(import.meta.url));
+  const video = args.includes('--video');
   const relative = (file) => path.relative(folder, path.join(here, file)).split(path.sep).join('/');
   const fill = (text) =>
     text
@@ -121,11 +124,11 @@ function newBot() {
       .replaceAll('{{handle}}', handle)
       .replaceAll('{{name}}', name.replace(/["\\]/g, ''))
       .replaceAll('{{schema}}', relative('manifest.schema.json'))
-      .replaceAll('{{types}}', relative('mpsp.d.ts'));
+      .replaceAll('{{types}}', relative(video ? 'video.d.ts' : 'mpsp.d.ts'));
 
   fs.mkdirSync(folder, { recursive: true });
   for (const file of ['manifest.json', 'api.js']) {
-    fs.writeFileSync(path.join(folder, file), fill(fs.readFileSync(path.join(here, 'template', file), 'utf8')));
+    fs.writeFileSync(path.join(folder, file), fill(fs.readFileSync(path.join(here, video ? 'template-video' : 'template', file), 'utf8')));
   }
   const shown = path.relative(process.cwd(), folder) || '.';
   console.log(green(`  ✓ ${name} — ${shown}`));
